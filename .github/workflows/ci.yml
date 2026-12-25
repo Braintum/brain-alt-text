@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (PHPCS, PHP 8.2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: PHPCS (WordPress Coding Standards, PHPCompatibility 8.2+)
+        run: composer lint
+
+  test:
+    name: Tests (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Platform floor.
+          - php: '8.2'
+            wp: '7.0'
+            wp-phpunit: '7.0.*'
+          # Newest PHP and WordPress.
+          - php: '8.5'
+            wp: 'latest'
+            wp-phpunit: '*'
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: brain_alt_text_tests
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      WP_CORE_DIR: ${{ github.workspace }}/../wordpress
+      WP_TESTS_DB_NAME: brain_alt_text_tests
+      WP_TESTS_DB_USER: root
+      WP_TESTS_DB_PASSWORD: root
+      WP_TESTS_DB_HOST: 127.0.0.1:3306
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          extensions: mysqli, gd, exif
+          tools: composer:v2
+
+      - name: Download WordPress ${{ matrix.wp }}
+        run: |
+          if [ "${{ matrix.wp }}" = "latest" ]; then archive=latest; else archive="wordpress-${{ matrix.wp }}"; fi
+          curl -sSfL "https://wordpress.org/${archive}.tar.gz" -o /tmp/wordpress.tar.gz
+          mkdir -p "$WP_CORE_DIR"
+          tar -xzf /tmp/wordpress.tar.gz --strip-components=1 -C "$WP_CORE_DIR"
+          grep "wp_version =" "$WP_CORE_DIR/wp-includes/version.php"
+
+      - name: Install dependencies with the matching WordPress test library
+        run: |
+          composer config platform.php "${{ matrix.php }}"
+          composer require --dev --no-interaction --no-progress --update-with-dependencies "wp-phpunit/wp-phpunit:${{ matrix.wp-phpunit }}"
+
+      - name: PHPUnit
+        run: composer test
