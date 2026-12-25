@@ -78,6 +78,7 @@ class REST_Controller {
 			$manage
 		);
 
+		$this->route( '/queue/work', 'POST', array( $this, 'work' ), $manage );
 		$this->route(
 			'/attachments',
 			'GET',
@@ -232,6 +233,25 @@ class REST_Controller {
 				$queue->retry_failed();
 				break;
 		}
+
+		return $this->status();
+	}
+
+	/**
+	 * Processes the next images right now, for sites on which WP-Cron does not run.
+	 *
+	 * The screens call this only after a person started or continued the work there. The worker applies its lock,
+	 * the limits and the approval as always.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	public function work() {
+		if ( ! Installer::maybe_install() ) {
+			return $this->not_installed();
+		}
+		$this->plugin->run_worker();
 
 		return $this->status();
 	}

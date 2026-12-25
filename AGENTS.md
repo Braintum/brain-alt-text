@@ -15,7 +15,7 @@ WordPress plugin that generates image alt text with the core AI Client. It will 
 5. Never store or log image data, prompts, credentials or raw provider messages.
 6. Queue and limits: change `brain_alt_text_jobs` and `brain_alt_text_state` only with conditional updates, and check the number of changed rows. A worker needs its lock and the job's lease token for every step.
 7. Site-wide actions need `manage_options`. Actions on one image go through `Plugin::can_decide()` or `Plugin::can_generate()`. No route accepts a prompt, provider, model, path or URL.
-8. Opening an admin page never contacts a provider and never starts work.
+8. Opening an admin page never contacts a provider and never starts work. `POST /queue/work` runs the worker from a page, but only after a person started or continued the work there.
 9. No live provider calls, pushes, submissions or releases without the owner's approval.
 
 10. The control for one image exists once, in `assets/control.js`. Its state comes from `Image_State`. If something is not possible, it says why instead of disappearing.

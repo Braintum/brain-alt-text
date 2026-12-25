@@ -16,7 +16,7 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 
 ## Test runs
 
-2026-12-25, milestone 7: 184 tests. Multisite `OK (184 tests, 1082 assertions)`; single sites 1042 assertions, with the 5 multisite tests skipped. No failures on:
+2026-12-25, milestone 7: 185 tests. Multisite `OK (185 tests, 1094 assertions)`; single sites 1054 assertions, with the 5 multisite tests skipped. No failures on:
 
 | WordPress | PHP |
 | --- | --- |
@@ -41,6 +41,8 @@ The owner found the first screens hard to use and saw no way to generate alt tex
 - People can write alt text in the list, also without a provider.
 
 Checked on disposable WordPress 7.2 sites in headless Chrome, with fake providers and with the official OpenAI plugin and intercepted answers: setup, approval, model list, settings, column, filter, bulk action, edit screen, popup, review, whole library run with pause and resume, and phone width. No JavaScript errors. With 100,000 images, counting the coverage takes about 0.85 s and a filtered list 0.4 to 0.9 s. Slow counts are reused for 30 seconds.
+
+**Sites without WP-Cron** (`DISABLE_WP_CRON`, as on the owner's local site): queued work never started there. A library run or bulk action now continues from the open page through `POST /queue/work`, and late work can be continued with a button on the dashboard. Lock, limits, pause and approval apply as always. Checked in Chrome on a WordPress 7.2 site with WP-Cron disabled and fake providers: opening the dashboard or a foreign link starts nothing; a late upload, a bulk action and a library run with pause and resume finish; no JavaScript errors. New uploads still need a server job or that button.
 
 ## Checks of milestone 5
 

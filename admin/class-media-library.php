@@ -245,6 +245,8 @@ class Media_Library {
 			array(
 				'brain_alt_text_queued'  => $queued,
 				'brain_alt_text_skipped' => count( $ids ) - $queued,
+				// Proves that this person started the work, so that opening a foreign link never does.
+				'brain_alt_text_work'    => $queued > 0 && Overview::is_cron_disabled() ? wp_create_nonce( 'brain_alt_text_work' ) : false,
 			),
 			$location
 		);
@@ -259,7 +261,7 @@ class Media_Library {
 	 * @return string[]
 	 */
 	public function removable_args( $args ): array {
-		return array_merge( (array) $args, array( 'brain_alt_text_queued', 'brain_alt_text_skipped' ) );
+		return array_merge( (array) $args, array( 'brain_alt_text_queued', 'brain_alt_text_skipped', 'brain_alt_text_work' ) );
 	}
 
 	/**
@@ -276,12 +278,16 @@ class Media_Library {
 		}
 		$queued  = absint( $_GET['brain_alt_text_queued'] );
 		$skipped = absint( $_GET['brain_alt_text_skipped'] );
+		$here    = $queued > 0 && wp_verify_nonce( sanitize_key( $_GET['brain_alt_text_work'] ?? '' ), 'brain_alt_text_work' );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$lines = array();
 		if ( $queued > 0 ) {
 			/* translators: %s: Number of images. */
 			$lines[] = sprintf( _n( 'Alt text for %s image is being generated in the background. This list updates by itself.', 'Alt text for %s images is being generated in the background. This list updates by itself.', $queued, 'brain-alt-text' ), number_format_i18n( $queued ) );
+		}
+		if ( $here ) {
+			$lines[] = __( 'Keep this page open until it is done, because WP-Cron is switched off on this site.', 'brain-alt-text' );
 		}
 		if ( $skipped > 0 ) {
 			/* translators: %s: Number of items. */
@@ -293,6 +299,8 @@ class Media_Library {
 				array(
 					'type'        => $queued > 0 ? 'success' : 'warning',
 					'dismissible' => true,
+					// Without WP-Cron, the script continues the work this person just started.
+					'attributes'  => $here ? array( 'data-bat-work' => '1' ) : array(),
 				)
 			);
 		}

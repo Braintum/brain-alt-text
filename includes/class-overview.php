@@ -88,9 +88,21 @@ class Overview {
 				'left'         => max( 0, $run['counts']['candidates'] - $queued ),
 			),
 			'last'     => $worker['last_success_at'] ? $this->ago( $worker['last_success_at'] ) : '',
+			'cron'     => ! self::is_cron_disabled(),
 			'late'     => $moving && $waiting > 0 && $this->is_late(),
 			'busy'     => Library_Run::SCANNING === $run['phase'] || ( $allowed && Library_Run::QUEUEING === $run['phase'] ) || ( $moving && $waiting + $counts[ Job_Repository::RUNNING ] > 0 ),
 		);
+	}
+
+	/**
+	 * Whether visits to this site do not start background work. A server job may still do it.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
+	public static function is_cron_disabled(): bool {
+		return defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
 	}
 
 	/**
@@ -101,7 +113,7 @@ class Overview {
 	private function is_late(): bool {
 		$next = wp_next_scheduled( Scheduler::WORKER_HOOK );
 
-		return false === $next || $next < time() - 5 * MINUTE_IN_SECONDS;
+		return false === $next || $next < time() - ( self::is_cron_disabled() ? 2 : 5 ) * MINUTE_IN_SECONDS;
 	}
 
 	/**

@@ -271,9 +271,27 @@
 		};
 	}
 
+	// On a site without WP-Cron, continues the bulk action this person just started.
+	let sending = false;
+	async function work() {
+		if ( sending || ! document.querySelector( '[data-bat-work]' ) ) {
+			return;
+		}
+		sending = true;
+		try {
+			await wp.apiFetch( { path: 'brain-alt-text/v1/queue/work', method: 'POST' } );
+		} catch ( error ) {
+			document.querySelector( '[data-bat-work]' ).removeAttribute( 'data-bat-work' );
+		}
+		sending = false;
+	}
+
 	// Follows background work while the page is visible.
 	async function poll() {
 		const busy = lists.filter( ( item ) => item.isBusy() );
+		if ( busy.length ) {
+			work();
+		}
 		if ( busy.length && ! document.hidden ) {
 			try {
 				const states = await load( busy.map( ( item ) => item.id ) );

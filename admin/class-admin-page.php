@@ -289,10 +289,13 @@ class Admin_Page {
 						<h3 data-part="working-title"></h3>
 						<progress max="100" value="0" aria-label="<?php esc_attr_e( 'Progress', 'brain-alt-text' ); ?>"></progress>
 						<p data-part="working-text"></p>
-						<p data-part="late" class="description" hidden>
-							<?php esc_html_e( 'Background work is late. WordPress starts it when someone visits the site. On quiet sites, or when WP-Cron is disabled, let the server run "wp cron event run --due-now" every minute.', 'brain-alt-text' ); ?>
+						<p data-part="here" hidden><strong><?php esc_html_e( 'Keep this page open until it is done, because WP-Cron is switched off on this site.', 'brain-alt-text' ); ?></strong></p>
+						<p data-part="late" hidden>
+							<?php esc_html_e( 'The background work has not started. WP-Cron may be switched off, or the site has few visits. You can continue here, or let your server run this command every minute:', 'brain-alt-text' ); ?>
+							<code>wp cron event run --due-now</code>
 						</p>
 						<p class="bat-actions">
+							<button type="button" class="button button-primary" data-part="continue" hidden><?php esc_html_e( 'Continue now', 'brain-alt-text' ); ?></button>
 							<button type="button" class="button" data-queue="pause"><?php esc_html_e( 'Pause', 'brain-alt-text' ); ?></button>
 							<button type="button" class="button button-primary" data-queue="resume"><?php esc_html_e( 'Resume', 'brain-alt-text' ); ?></button>
 							<button type="button" class="button" data-queue="cancel" data-confirm="<?php esc_attr_e( 'Stop and remove all waiting images? A request that is already on its way may still be billed.', 'brain-alt-text' ); ?>"><?php esc_html_e( 'Stop', 'brain-alt-text' ); ?></button>

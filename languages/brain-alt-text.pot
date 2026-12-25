@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T21:32:43+00:00\n"
+"POT-Creation-Date: 2026-12-25T21:42:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
 "X-Domain: brain-alt-text\n"
@@ -75,7 +75,7 @@ msgid "Sections"
 msgstr ""
 
 #: admin/class-admin-page.php:213
-#: admin/class-rest-controller.php:460
+#: admin/class-rest-controller.php:480
 msgid "The database tables of Brain Alt Text could not be created."
 msgstr ""
 
@@ -128,164 +128,173 @@ msgstr ""
 msgid "Progress"
 msgstr ""
 
-#: admin/class-admin-page.php:293
-msgid "Background work is late. WordPress starts it when someone visits the site. On quiet sites, or when WP-Cron is disabled, let the server run \"wp cron event run --due-now\" every minute."
+#: admin/class-admin-page.php:292
+#: admin/class-media-library.php:290
+msgid "Keep this page open until it is done, because WP-Cron is switched off on this site."
 msgstr ""
 
-#: admin/class-admin-page.php:296
+#: admin/class-admin-page.php:294
+msgid "The background work has not started. WP-Cron may be switched off, or the site has few visits. You can continue here, or let your server run this command every minute:"
+msgstr ""
+
+#: admin/class-admin-page.php:298
+msgid "Continue now"
+msgstr ""
+
+#: admin/class-admin-page.php:299
 msgid "Pause"
 msgstr ""
 
-#: admin/class-admin-page.php:297
+#: admin/class-admin-page.php:300
 msgid "Resume"
 msgstr ""
 
-#: admin/class-admin-page.php:298
+#: admin/class-admin-page.php:301
 msgid "Stop and remove all waiting images? A request that is already on its way may still be billed."
 msgstr ""
 
-#: admin/class-admin-page.php:298
+#: admin/class-admin-page.php:301
 msgid "Stop"
 msgstr ""
 
-#: admin/class-admin-page.php:307
+#: admin/class-admin-page.php:310
 msgid "Not now"
 msgstr ""
 
-#: admin/class-admin-page.php:313
+#: admin/class-admin-page.php:316
 msgid "Activity"
 msgstr ""
 
-#: admin/class-admin-page.php:314
+#: admin/class-admin-page.php:317
 msgid "suggestions to review"
 msgstr ""
 
-#: admin/class-admin-page.php:315
+#: admin/class-admin-page.php:318
 msgid "saved in the last 30 days"
 msgstr ""
 
-#: admin/class-admin-page.php:316
+#: admin/class-admin-page.php:319
 msgid "failed"
 msgstr ""
 
-#: admin/class-admin-page.php:317
+#: admin/class-admin-page.php:320
 msgid "Try all failed images again? Your provider may bill each new request."
 msgstr ""
 
-#: admin/class-admin-page.php:317
+#: admin/class-admin-page.php:320
 #: admin/class-job-list-table.php:274
 #: admin/class-job-list-table.php:294
 #: assets/control.js:168
 msgid "Try again"
 msgstr ""
 
-#: admin/class-admin-page.php:318
+#: admin/class-admin-page.php:321
 msgid "requests today"
 msgstr ""
 
-#: admin/class-admin-page.php:322
+#: admin/class-admin-page.php:325
 msgid "Where you can generate alt text"
 msgstr ""
 
-#: admin/class-admin-page.php:324
+#: admin/class-admin-page.php:327
 msgid "One image"
 msgstr ""
 
-#: admin/class-admin-page.php:324
+#: admin/class-admin-page.php:327
 msgid "Open it in the Media Library. The Generate button is below the alternative text field."
 msgstr ""
 
-#: admin/class-admin-page.php:325
+#: admin/class-admin-page.php:328
 msgid "Some images"
 msgstr ""
 
 #. translators: %s: Link "list of images without alt text".
-#: admin/class-admin-page.php:329
+#: admin/class-admin-page.php:332
 msgid "Use the Alt text column in the %s. To do several at once, tick them and choose the bulk action."
 msgstr ""
 
-#: admin/class-admin-page.php:330
+#: admin/class-admin-page.php:333
 msgid "list of images without alt text"
 msgstr ""
 
-#: admin/class-admin-page.php:334
+#: admin/class-admin-page.php:337
 msgid "All images"
 msgstr ""
 
-#: admin/class-admin-page.php:334
+#: admin/class-admin-page.php:337
 msgid "Use the button at the top of this page."
 msgstr ""
 
-#: admin/class-admin-page.php:335
+#: admin/class-admin-page.php:338
 msgid "New uploads"
 msgstr ""
 
-#: admin/class-admin-page.php:337
+#: admin/class-admin-page.php:340
 msgid "Change"
 msgstr ""
 
-#: admin/class-admin-page.php:354
+#: admin/class-admin-page.php:357
 msgid "Add an AI provider"
 msgstr ""
 
-#: admin/class-admin-page.php:354
+#: admin/class-admin-page.php:357
 msgid "Install one under Settings > Connectors and enter your API key there."
 msgstr ""
 
-#: admin/class-admin-page.php:354
+#: admin/class-admin-page.php:357
 #: admin/class-settings-screen.php:420
 msgid "Open Connectors"
 msgstr ""
 
-#: admin/class-admin-page.php:355
+#: admin/class-admin-page.php:358
 msgid "Approve it for this site"
 msgstr ""
 
-#: admin/class-admin-page.php:355
+#: admin/class-admin-page.php:358
 msgid "Read what is sent and to whom, then agree. Nothing leaves your site before that."
 msgstr ""
 
-#: admin/class-admin-page.php:355
+#: admin/class-admin-page.php:358
 msgid "Choose and approve"
 msgstr ""
 
-#: admin/class-admin-page.php:356
+#: admin/class-admin-page.php:359
 msgid "Switch processing on"
 msgstr ""
 
-#: admin/class-admin-page.php:356
+#: admin/class-admin-page.php:359
 msgid "Generate your first alt text"
 msgstr ""
 
-#: admin/class-admin-page.php:356
+#: admin/class-admin-page.php:359
 msgid "The provider is approved, but processing is switched off."
 msgstr ""
 
-#: admin/class-admin-page.php:356
+#: admin/class-admin-page.php:359
 msgid "Start with one image, then do the whole library."
 msgstr ""
 
-#: admin/class-admin-page.php:356
+#: admin/class-admin-page.php:359
 msgid "Open settings"
 msgstr ""
 
-#: admin/class-admin-page.php:360
+#: admin/class-admin-page.php:363
 msgid "Set up in three steps"
 msgstr ""
 
-#: admin/class-admin-page.php:369
+#: admin/class-admin-page.php:372
 msgid "Done"
 msgstr ""
 
-#: admin/class-admin-page.php:388
+#: admin/class-admin-page.php:391
 msgid "Processing is switched off. You can dismiss or mark images, but not generate or save suggestions."
 msgstr ""
 
-#: admin/class-admin-page.php:390
+#: admin/class-admin-page.php:393
 msgid "Review suggestions"
 msgstr ""
 
-#: admin/class-admin-page.php:390
+#: admin/class-admin-page.php:393
 msgid "Check the text, change it if needed, then save it. Nothing on this page is used on your site until you save it."
 msgstr ""
 
@@ -441,47 +450,47 @@ msgid "Filter by alt text"
 msgstr ""
 
 #. translators: %s: Number of images.
-#: admin/class-media-library.php:284
+#: admin/class-media-library.php:287
 msgid "Alt text for %s image is being generated in the background. This list updates by itself."
 msgid_plural "Alt text for %s images is being generated in the background. This list updates by itself."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: Number of items.
-#: admin/class-media-library.php:288
+#: admin/class-media-library.php:294
 msgid "%s item was left out, because it has alt text, a mark or an open suggestion, or its format is not supported."
 msgid_plural "%s items were left out, because they have alt text, a mark or an open suggestion, or their format is not supported."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-rest-controller.php:163
+#: admin/class-rest-controller.php:164
 msgid "A library run is already active."
 msgstr ""
 
-#: admin/class-rest-controller.php:182
+#: admin/class-rest-controller.php:183
 #: includes/class-provider-catalog.php:101
 msgid "Approve the provider and switch processing on first."
 msgstr ""
 
-#: admin/class-rest-controller.php:185
+#: admin/class-rest-controller.php:186
 msgid "This scan is no longer current. Scan the library again."
 msgstr ""
 
-#: admin/class-rest-controller.php:262
+#: admin/class-rest-controller.php:282
 #: includes/class-labels.php:33
 msgid "Saved"
 msgstr ""
 
-#: admin/class-rest-controller.php:317
+#: admin/class-rest-controller.php:337
 #: includes/class-review-service.php:104
 msgid "This suggestion is no longer open. Reload the page."
 msgstr ""
 
-#: admin/class-rest-controller.php:333
+#: admin/class-rest-controller.php:353
 msgid "The mark was removed. The next library scan can include this image again."
 msgstr ""
 
-#: admin/class-rest-controller.php:352
+#: admin/class-rest-controller.php:372
 msgid "The status of this image changed. Reload the page."
 msgstr ""
 
@@ -1181,7 +1190,7 @@ msgid "The AI model returned a response in an unexpected format."
 msgstr ""
 
 #. translators: %s: Time span, for example "5 minutes".
-#: includes/class-overview.php:115
+#: includes/class-overview.php:127
 msgid "%s ago"
 msgstr ""
 
@@ -1232,209 +1241,209 @@ msgid "The request failed. Try again."
 msgstr ""
 
 #. translators: 1: Daily limit, 2: Number of days.
-#: assets/admin.js:47
+#: assets/admin.js:50
 msgid "With your limit of %1$s requests per day this takes about %2$s days."
 msgstr ""
 
 #. translators: 1: Limit per minute, 2: Number of minutes.
-#: assets/admin.js:52
+#: assets/admin.js:55
 msgid "With your limit of %1$s requests per minute this takes about %2$s minute."
 msgid_plural "With your limit of %1$s requests per minute this takes about %2$s minutes."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: Reason.
-#: assets/admin.js:69
+#: assets/admin.js:72
 msgid "Generation stopped: %s Fix this, then choose Resume."
 msgstr ""
 
-#: assets/admin.js:71
+#: assets/admin.js:74
 msgid "The daily limit is reached. Work continues by itself after midnight UTC."
 msgstr ""
 
-#: assets/admin.js:83
+#: assets/admin.js:86
 msgid "Your Media Library has no images yet"
 msgstr ""
 
-#: assets/admin.js:84
+#: assets/admin.js:87
 msgid "Upload some and come back."
 msgstr ""
 
-#: assets/admin.js:86
+#: assets/admin.js:89
 msgid "All done"
 msgstr ""
 
-#: assets/admin.js:87
+#: assets/admin.js:90
 msgid "Every image has alt text or is marked as not needing any."
 msgstr ""
 
 #. translators: %s: Number of images.
-#: assets/admin.js:90
+#: assets/admin.js:93
 msgid "%s image has no alt text"
 msgid_plural "%s images have no alt text"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/admin.js:92
+#: assets/admin.js:95
 msgid "Connect an AI provider to generate them, or write them yourself in the Media Library."
 msgstr ""
 
-#: assets/admin.js:94
+#: assets/admin.js:97
 msgid "The AI writes a suggestion for each image. You review every one before it is used."
 msgstr ""
 
-#: assets/admin.js:95
+#: assets/admin.js:98
 msgid "The AI writes a text for each image and saves it. Uncertain ones wait for your review."
 msgstr ""
 
 #. translators: %s: Number of images.
-#: assets/admin.js:98
+#: assets/admin.js:101
 msgid "%s image has a format the AI cannot read, such as SVG or GIF."
 msgid_plural "%s images have a format the AI cannot read, such as SVG or GIF."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: Number of suggestions.
-#: assets/admin.js:103
+#: assets/admin.js:106
 msgid "%s suggestion already waits for your review."
 msgid_plural "%s suggestions already wait for your review."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/admin.js:106
+#: assets/admin.js:109
 msgid "The last run was stopped."
 msgstr ""
 
 #. translators: %s: Provider name.
-#: assets/admin.js:120
+#: assets/admin.js:123
 msgid "A reduced copy of each image is sent to %s. Each one is a request that may be billed."
 msgstr ""
 
 #. translators: %s: Number of images.
-#: assets/admin.js:124
+#: assets/admin.js:127
 msgid "%s more can follow in the next run."
 msgstr ""
 
-#: assets/admin.js:126
+#: assets/admin.js:129
 msgid "Each text waits for your review."
 msgstr ""
 
-#: assets/admin.js:126
+#: assets/admin.js:129
 msgid "Texts are saved automatically. Uncertain ones wait for your review."
 msgstr ""
 
 #. translators: %s: Number of images.
-#: assets/admin.js:130
+#: assets/admin.js:133
 msgid "Left out, because they were already processed, dismissed or wait for review: %s."
 msgstr ""
 
 #. translators: %s: Number of images.
-#: assets/admin.js:136
+#: assets/admin.js:139
 msgid "Generate alt text for %s image?"
 msgid_plural "Generate alt text for %s images?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/admin.js:137
+#: assets/admin.js:140
 msgid "There is nothing new to generate"
 msgstr ""
 
-#: assets/admin.js:151
+#: assets/admin.js:154
 msgid "Include images whose alt text was saved empty. It may be empty on purpose."
 msgstr ""
 
 #. translators: %s: Number of images.
-#: assets/admin.js:153
+#: assets/admin.js:156
 msgid "Include %s images whose alt text was saved empty. It may be empty on purpose."
 msgstr ""
 
-#: assets/admin.js:156
+#: assets/admin.js:159
 msgid "Start"
 msgstr ""
 
-#: assets/admin.js:166
+#: assets/admin.js:169
 msgid "Counting images…"
 msgstr ""
 
-#: assets/admin.js:166
+#: assets/admin.js:169
 msgid "Preparing the images…"
 msgstr ""
 
-#: assets/admin.js:167
+#: assets/admin.js:170
 msgid "Nothing is sent yet."
 msgstr ""
 
-#: assets/admin.js:170
+#: assets/admin.js:173
 msgid "Paused"
 msgstr ""
 
-#: assets/admin.js:170
+#: assets/admin.js:173
 msgid "Generating alt text…"
 msgstr ""
 
 #. translators: 1: Number of finished images, 2: Number of all images.
-#: assets/admin.js:172
+#: assets/admin.js:175
 msgid "%1$s of %2$s done."
 msgstr ""
 
-#: assets/admin.js:173
+#: assets/admin.js:176
 msgid "You can leave this page, the work goes on in the background."
 msgstr ""
 
 #. translators: 1: Number of requests, 2: Daily limit.
-#: assets/admin.js:197
+#: assets/admin.js:201
 msgid "%1$s of %2$s"
 msgstr ""
 
-#: assets/admin.js:198
+#: assets/admin.js:202
 msgid "On: new images get alt text by themselves."
 msgstr ""
 
-#: assets/admin.js:198
+#: assets/admin.js:202
 msgid "Off: new images are not processed."
 msgstr ""
 
-#: assets/admin.js:306
+#: assets/admin.js:333
 #: assets/control.js:89
 msgid "Generating…"
 msgstr ""
 
-#: assets/admin.js:306
+#: assets/admin.js:333
 #: assets/control.js:113
 #: assets/control.js:124
 msgid "Saving…"
 msgstr ""
 
-#: assets/admin.js:311
+#: assets/admin.js:338
 msgid "New suggestion."
 msgstr ""
 
 #. translators: %s: Number of images.
-#: assets/admin.js:346
+#: assets/admin.js:373
 msgid "%s selected"
 msgid_plural "%s selected"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: Number of images.
-#: assets/admin.js:379
+#: assets/admin.js:406
 msgid "Saved: %s."
 msgstr ""
 
 #. translators: %s: Number of images.
-#: assets/admin.js:382
+#: assets/admin.js:409
 msgid "Not saved: %s. The reason is next to each image."
 msgstr ""
 
-#: assets/admin.js:392
+#: assets/admin.js:419
 msgid "You have unsaved changes."
 msgstr ""
 
-#: assets/admin.js:431
+#: assets/admin.js:458
 msgid "Loading…"
 msgstr ""
 
-#: assets/admin.js:447
+#: assets/admin.js:474
 msgid "The list is up to date."
 msgstr ""
 

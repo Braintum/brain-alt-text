@@ -318,6 +318,25 @@ class ReviewTest extends TestCase {
 		$this->assertSame( array(), Fake_State::$calls, 'None of these contact a provider.' );
 	}
 
+	public function test_work_route_processes_the_queue_within_the_rules() {
+		$id = $this->photo();
+		$this->login( 'editor' );
+		$this->call( 403, '/queue/work' );
+		$this->login( 'administrator' );
+		$this->call( 200, '/queue/work' );
+		$this->assertSame( array(), Fake_State::$calls, 'Nothing happens without approval.' );
+
+		$this->approve();
+		$this->jobs->enqueue( $id, 'bulk', 'review' );
+		$this->call( 200, '/queue/pause' );
+		$this->call( 200, '/queue/work' );
+		$this->assert_job( $id, 'queued' );
+		$this->call( 200, '/queue/resume' );
+		$status = $this->call( 200, '/queue/work' );
+		$this->assertSame( 0, $status['counts']['waiting'] );
+		$this->assertNotSame( array(), Fake_State::$calls );
+	}
+
 	public function test_models_need_consent_and_come_from_the_approved_provider() {
 		$this->call( 403, '/models' );
 		$this->assertSame( array(), Fake_State::$calls );

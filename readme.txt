@@ -70,7 +70,7 @@ Images with an empty alt text are left out of a library run unless you include t
 
 = Nothing happens after I start. Why? =
 
-The work runs through WP-Cron, which needs visits to your site. On quiet sites, or when WP-Cron is disabled, let your server run `wp cron event run --due-now` every minute. The dashboard shows whether work is late, paused or stopped by a problem, and whether the daily limit is reached.
+The work runs through WP-Cron, which needs visits to your site. If it is late, the dashboard offers **Continue now**, which does the work while you keep the page open. When WP-Cron is disabled, a library run or bulk action you start also continues while its page is open. For quiet sites it is better to let your server run `wp cron event run --due-now` every minute; new uploads need this when WP-Cron is disabled. The dashboard also shows whether work is paused or stopped by a problem, and whether the daily limit is reached.
 
 = Where do I find images without alt text? =
 

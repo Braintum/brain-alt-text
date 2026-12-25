@@ -28,6 +28,9 @@
 		let queue = Promise.resolve();
 		// Whether this person asked for the numbers here. A finished count from last week is not a question to answer now.
 		let asked = false;
+		// Whether this page does the work, because a person started it here and WP-Cron does not run.
+		let driving = false;
+		let sending = false;
 
 		const say = ( text ) => {
 			part( 'message' ).textContent = text;
@@ -170,10 +173,11 @@
 				fill( 'working-title', stopped ? __( 'Paused', 'brain-alt-text' ) : __( 'Generating alt text…', 'brain-alt-text' ) );
 				/* translators: 1: Number of finished images, 2: Number of all images. */
 				const progress = sprintf( __( '%1$s of %2$s done.', 'brain-alt-text' ), number( done ), number( total ) );
-				fill( 'working-text', stopped ? progress : [ progress, duration( waiting ), __( 'You can leave this page, the work goes on in the background.', 'brain-alt-text' ) ].join( ' ' ) );
+				fill( 'working-text', stopped ? progress : [ progress, duration( waiting ), driving || status.late ? '' : __( 'You can leave this page, the work goes on in the background.', 'brain-alt-text' ) ].join( ' ' ) );
 				bar.value = total ? ( 100 * done ) / total : 0;
 			}
-			part( 'late' ).hidden = ! status.late;
+			part( 'here' ).hidden = ! driving || stopped;
+			part( 'late' ).hidden = part( 'continue' ).hidden = ! status.late || driving;
 			const show = {
 				pause: ! stopped && waiting > 0 && ! counting(),
 				resume: status.allowed && stopped,
@@ -205,6 +209,21 @@
 			} );
 		}
 
+		// Does the next part of the work. Not in the queue of requests, so Pause and Stop work meanwhile.
+		async function drive() {
+			if ( ! driving || sending || status.paused || status.blocked || counting() || adding() || ! pending() ) {
+				return;
+			}
+			sending = true;
+			try {
+				await post( '/queue/work' );
+			} catch ( error ) {
+				driving = false;
+				say( errorText( error ) );
+			}
+			sending = false;
+		}
+
 		// Polls only while something is moving and the page is visible.
 		function plan() {
 			clearTimeout( timer );
@@ -212,9 +231,10 @@
 				return;
 			}
 			const active = counting() || adding();
+			drive();
 			timer = setTimeout(
 				() => load( active ? () => post( '/library/continue' ) : () => wp.apiFetch( { path: 'brain-alt-text/v1/status' } ), true ),
-				active ? 500 : POLL_INTERVAL
+				active ? 500 : driving ? 3000 : POLL_INTERVAL
 			);
 		}
 
@@ -253,6 +273,7 @@
 		root.querySelectorAll( '[data-queue]' ).forEach( ( button ) => {
 			button.addEventListener( 'click', () => {
 				if ( confirmed( button ) ) {
+					driving = ! status.cron && [ 'resume', 'retry-failed' ].includes( button.dataset.queue );
 					load( () => post( '/queue/' + button.dataset.queue ) );
 				}
 			} );
@@ -265,7 +286,13 @@
 		part( 'include-blank' ).addEventListener( 'change', ( event ) => scan( event.target.checked ) );
 		part( 'start' ).addEventListener( 'click', () => {
 			asked = false;
+			driving = ! status.cron;
 			load( () => post( '/library/start', { run: status.run.id } ) );
+		} );
+		part( 'continue' ).addEventListener( 'click', () => {
+			driving = true;
+			render();
+			plan();
 		} );
 		part( 'not-now' ).addEventListener( 'click', () => {
 			asked = false;
