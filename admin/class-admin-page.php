@@ -163,26 +163,15 @@ class Admin_Page {
 			return;
 		}
 
-		self::enqueue_assets();
+		$url = plugin_dir_url( BRAIN_ALT_TEXT_FILE );
+		wp_enqueue_style( 'brain-alt-text-control', $url . 'assets/control.css', array(), BRAIN_ALT_TEXT_VERSION );
+		wp_enqueue_style( 'brain-alt-text-admin', $url . 'assets/admin.css', array( 'brain-alt-text-control' ), BRAIN_ALT_TEXT_VERSION );
+		wp_enqueue_script( 'brain-alt-text-admin', $url . 'assets/admin.js', array( 'wp-api-fetch', 'wp-i18n', 'wp-a11y' ), BRAIN_ALT_TEXT_VERSION, array( 'in_footer' => true ) );
+		wp_set_script_translations( 'brain-alt-text-admin', 'brain-alt-text' );
 		if ( 'overview' === $this->tab() ) {
-			wp_enqueue_media();
 			$status = Installer::maybe_install() ? $this->plugin->overview()->get() : null;
 			wp_add_inline_script( 'brain-alt-text-admin', 'window.brainAltTextStatus = ' . wp_json_encode( $status, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';', 'before' );
 		}
-	}
-
-	/**
-	 * Loads the shared script and style.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return void
-	 */
-	public static function enqueue_assets(): void {
-		$url = plugin_dir_url( BRAIN_ALT_TEXT_FILE );
-		wp_enqueue_style( 'brain-alt-text-admin', $url . 'assets/admin.css', array(), BRAIN_ALT_TEXT_VERSION );
-		wp_enqueue_script( 'brain-alt-text-admin', $url . 'assets/admin.js', array( 'wp-api-fetch', 'wp-i18n', 'wp-a11y' ), BRAIN_ALT_TEXT_VERSION, array( 'in_footer' => true ) );
-		wp_set_script_translations( 'brain-alt-text-admin', 'brain-alt-text' );
 	}
 
 	/**
@@ -195,20 +184,26 @@ class Admin_Page {
 	public function render(): void {
 		$current = $this->tab();
 		$tabs    = array(
-			'overview' => __( 'Overview', 'brain-alt-text' ),
-			'images'   => __( 'Images', 'brain-alt-text' ),
+			'overview' => __( 'Dashboard', 'brain-alt-text' ),
+			'images'   => __( 'Review', 'brain-alt-text' ),
 			'settings' => __( 'Settings', 'brain-alt-text' ),
 		);
 
-		echo '<div class="wrap brain-alt-text"><h1>' . esc_html__( 'Brain Alt Text', 'brain-alt-text' ) . '</h1>';
-		echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Sections', 'brain-alt-text' ) . '">';
+		$open = Installer::is_installed() ? $this->jobs->counts()[ Job_Repository::REVIEW ] : 0;
+
+		echo '<div class="wrap brain-alt-text"><header class="bat-header"><h1>' . esc_html__( 'Brain Alt Text', 'brain-alt-text' ) . '</h1>';
+		$this->render_connection();
+		echo '</header>';
+		// WordPress moves notices below this line.
+		echo '<hr class="wp-header-end">';
+		echo '<nav class="bat-tabs" aria-label="' . esc_attr__( 'Sections', 'brain-alt-text' ) . '">';
 		foreach ( $tabs as $tab => $label ) {
 			printf(
-				'<a href="%s" class="nav-tab%s"%s>%s</a>',
+				'<a href="%s"%s>%s%s</a>',
 				esc_url( self::url( $tab ) ),
-				$tab === $current ? ' nav-tab-active' : '',
 				$tab === $current ? ' aria-current="page"' : '',
-				esc_html( $label )
+				esc_html( $label ),
+				'images' === $tab && $open > 0 ? ' <span class="bat-count">' . esc_html( number_format_i18n( $open ) ) . '</span>' : ''
 			);
 		}
 		echo '</nav>';
@@ -227,67 +222,156 @@ class Admin_Page {
 	}
 
 	/**
-	 * Prints the overview. The script fills in the numbers and keeps them current.
+	 * Prints which provider is connected.
+	 *
+	 * @return void
+	 */
+	private function render_connection(): void {
+		$settings = $this->settings->all();
+		$ready    = $this->settings->can_process();
+		$text     = __( 'Not connected', 'brain-alt-text' );
+		if ( $ready ) {
+			$text = $this->catalog->name( $settings['provider_id'] ) . ( '' === $settings['model_id'] ? '' : ' · ' . $settings['model_id'] );
+		} elseif ( $this->settings->has_consent() ) {
+			$text = __( 'Switched off', 'brain-alt-text' );
+		}
+		printf(
+			'<a class="bat-connection%s" href="%s"><span class="screen-reader-text">%s</span> %s</a>',
+			$ready ? ' is-ready' : '',
+			esc_url( self::url( 'settings' ) ),
+			esc_html__( 'AI provider:', 'brain-alt-text' ),
+			esc_html( $text )
+		);
+	}
+
+	/**
+	 * Prints the dashboard. The script fills in the numbers and keeps them current.
 	 *
 	 * @return void
 	 */
 	private function render_overview(): void {
-		$allowed = $this->settings->can_process();
-		if ( ! $allowed ) {
-			wp_admin_notice(
-				sprintf(
-					/* translators: %s: Link to the settings. */
-					__( 'Nothing is sent to an AI provider yet. %s', 'brain-alt-text' ),
-					'<a href="' . esc_url( self::url( 'settings' ) ) . '">' . __( 'Choose and approve a provider', 'brain-alt-text' ) . '</a>'
-				),
-				array( 'type' => 'info' )
-			);
+		if ( ! $this->settings->can_process() ) {
+			$this->render_setup();
 		}
 		?>
 		<noscript><p><?php esc_html_e( 'This page needs JavaScript.', 'brain-alt-text' ); ?></p></noscript>
 		<div id="brain-alt-text-overview" hidden>
-			<div class="brain-alt-text-message" data-part="message" role="status"></div>
+			<div class="bat-alert is-error" data-part="message" role="alert" hidden></div>
+			<div class="bat-alert is-warning" data-part="problem" hidden></div>
 
-			<h2><?php esc_html_e( 'Status', 'brain-alt-text' ); ?></h2>
-			<p data-part="state"></p>
-			<p data-part="late" hidden>
-				<?php esc_html_e( 'Background work is late. WordPress starts it when someone visits the site. On quiet sites, or when WP-Cron is disabled, let the server run "wp cron event run --due-now" every minute.', 'brain-alt-text' ); ?>
-			</p>
-			<table class="widefat striped brain-alt-text-counts">
-				<caption class="screen-reader-text"><?php esc_html_e( 'Images by status', 'brain-alt-text' ); ?></caption>
-				<tbody data-part="counts"></tbody>
-			</table>
-			<p>
-				<button type="button" class="button" data-queue="pause" hidden><?php esc_html_e( 'Pause', 'brain-alt-text' ); ?></button>
-				<button type="button" class="button button-primary" data-queue="resume" hidden><?php esc_html_e( 'Resume', 'brain-alt-text' ); ?></button>
-				<button type="button" class="button" data-queue="cancel" hidden data-confirm="<?php esc_attr_e( 'Cancel all waiting images? A request that is already on its way may still be billed.', 'brain-alt-text' ); ?>"><?php esc_html_e( 'Cancel waiting images', 'brain-alt-text' ); ?></button>
-				<button type="button" class="button" data-queue="retry-failed" hidden data-confirm="<?php esc_attr_e( 'Try all failed images again? Your provider may bill each new request.', 'brain-alt-text' ); ?>"><?php esc_html_e( 'Retry failed images', 'brain-alt-text' ); ?></button>
-			</p>
+			<section class="bat-card" aria-labelledby="bat-coverage-title">
+				<div class="bat-coverage">
+					<div class="bat-coverage-number">
+						<h2 id="bat-coverage-title"><?php esc_html_e( 'Alt text coverage', 'brain-alt-text' ); ?></h2>
+						<p class="bat-percent" data-part="percent"></p>
+					</div>
+					<div class="bat-coverage-detail">
+						<div class="bat-bar" aria-hidden="true"><span data-part="bar"></span></div>
+						<ul class="bat-legend">
+							<li class="is-present"><a href="<?php echo esc_url( Media_Library::url( 'present' ) ); ?>"><strong data-part="present"></strong> <?php esc_html_e( 'have alt text', 'brain-alt-text' ); ?></a></li>
+							<li class="is-missing"><a href="<?php echo esc_url( Media_Library::url( 'missing' ) ); ?>"><strong data-part="missing"></strong> <?php esc_html_e( 'are missing it', 'brain-alt-text' ); ?></a></li>
+							<li class="is-marked"><a href="<?php echo esc_url( Media_Library::url( 'marked' ) ); ?>"><strong data-part="marked"></strong> <?php esc_html_e( 'need none', 'brain-alt-text' ); ?></a></li>
+						</ul>
+					</div>
+				</div>
 
-			<h2><?php esc_html_e( 'Existing images', 'brain-alt-text' ); ?></h2>
-			<p><?php esc_html_e( 'First count the images without alt text. Counting is free and sends nothing. You then decide whether to start.', 'brain-alt-text' ); ?></p>
-			<div data-part="progress" hidden>
-				<label for="brain-alt-text-progress" data-part="progress-label"></label><br>
-				<progress id="brain-alt-text-progress" max="100" value="0"></progress>
-			</div>
-			<div data-part="result"></div>
-			<p>
-				<button type="button" class="button button-primary" data-part="start" hidden></button>
-			</p>
-			<p data-part="scan">
-				<label><input type="checkbox" id="brain-alt-text-blank"> <?php esc_html_e( 'Also include images with an empty alt text. It may be empty on purpose, because the image is decorative.', 'brain-alt-text' ); ?></label><br><br>
-				<button type="button" class="button"><?php esc_html_e( 'Count images without alt text', 'brain-alt-text' ); ?></button>
-			</p>
+				<div class="bat-run">
+					<div data-view="idle">
+						<h3 data-part="idle-title"></h3>
+						<p data-part="idle-text"></p>
+						<p class="bat-actions">
+							<button type="button" class="button button-primary" data-part="scan"><?php esc_html_e( 'Generate missing alt text', 'brain-alt-text' ); ?></button>
+							<a class="button" data-part="browse" href="<?php echo esc_url( Media_Library::url( 'missing' ) ); ?>"><?php esc_html_e( 'Choose images myself', 'brain-alt-text' ); ?></a>
+						</p>
+						<p class="description" data-part="idle-hint"><?php esc_html_e( 'You see the number of images first. Nothing is sent until you confirm.', 'brain-alt-text' ); ?></p>
+					</div>
+					<div data-view="working">
+						<h3 data-part="working-title"></h3>
+						<progress max="100" value="0" aria-label="<?php esc_attr_e( 'Progress', 'brain-alt-text' ); ?>"></progress>
+						<p data-part="working-text"></p>
+						<p data-part="late" class="description" hidden>
+							<?php esc_html_e( 'Background work is late. WordPress starts it when someone visits the site. On quiet sites, or when WP-Cron is disabled, let the server run "wp cron event run --due-now" every minute.', 'brain-alt-text' ); ?>
+						</p>
+						<p class="bat-actions">
+							<button type="button" class="button" data-queue="pause"><?php esc_html_e( 'Pause', 'brain-alt-text' ); ?></button>
+							<button type="button" class="button button-primary" data-queue="resume"><?php esc_html_e( 'Resume', 'brain-alt-text' ); ?></button>
+							<button type="button" class="button" data-queue="cancel" data-confirm="<?php esc_attr_e( 'Stop and remove all waiting images? A request that is already on its way may still be billed.', 'brain-alt-text' ); ?>"><?php esc_html_e( 'Stop', 'brain-alt-text' ); ?></button>
+						</p>
+					</div>
+					<div data-view="confirm">
+						<h3 data-part="confirm-title" tabindex="-1"></h3>
+						<ul class="ul-disc" data-part="confirm-list"></ul>
+						<p data-part="blank" hidden><label><input type="checkbox" data-part="include-blank"> <span data-part="blank-label"></span></label></p>
+						<p class="bat-actions">
+							<button type="button" class="button button-primary" data-part="start"></button>
+							<button type="button" class="button" data-part="not-now"><?php esc_html_e( 'Not now', 'brain-alt-text' ); ?></button>
+						</p>
+					</div>
+				</div>
+			</section>
 
-			<?php if ( $allowed ) : ?>
-			<h2><?php esc_html_e( 'Try one image', 'brain-alt-text' ); ?></h2>
-			<p><?php esc_html_e( 'Sends the image you choose to your AI provider and shows the suggestion. This counts toward the daily limit, may be billed, and does not change the image.', 'brain-alt-text' ); ?></p>
-			<p><button type="button" class="button" data-part="try"><?php esc_html_e( 'Choose an image and generate', 'brain-alt-text' ); ?></button></p>
-			<div data-part="try-result"></div>
-			<p data-part="try-link" hidden><a href="<?php echo esc_url( self::url( 'images' ) ); ?>"><?php esc_html_e( 'Edit or save it in the review list', 'brain-alt-text' ); ?></a></p>
-			<?php endif; ?>
+			<section class="bat-tiles" aria-label="<?php esc_attr_e( 'Activity', 'brain-alt-text' ); ?>">
+				<a class="bat-tile" data-tile="review" href="<?php echo esc_url( self::url( 'images' ) ); ?>"><strong data-part="review"></strong> <span><?php esc_html_e( 'suggestions to review', 'brain-alt-text' ); ?></span></a>
+				<a class="bat-tile" data-tile="succeeded" href="<?php echo esc_url( self::url( 'images', array( 'status' => Job_Repository::SUCCEEDED ) ) ); ?>"><strong data-part="succeeded"></strong> <span><?php esc_html_e( 'saved in the last 30 days', 'brain-alt-text' ); ?></span></a>
+				<div class="bat-tile" data-tile="failed"><a href="<?php echo esc_url( self::url( 'images', array( 'status' => Job_Repository::FAILED ) ) ); ?>"><strong data-part="failed"></strong> <span><?php esc_html_e( 'failed', 'brain-alt-text' ); ?></span></a>
+					<button type="button" class="button-link" data-queue="retry-failed" data-confirm="<?php esc_attr_e( 'Try all failed images again? Your provider may bill each new request.', 'brain-alt-text' ); ?>"><?php esc_html_e( 'Try again', 'brain-alt-text' ); ?></button></div>
+				<a class="bat-tile" href="<?php echo esc_url( self::url( 'settings' ) ); ?>#bat-limits"><strong data-part="usage"></strong> <span><?php esc_html_e( 'requests today', 'brain-alt-text' ); ?></span></a>
+			</section>
+
+			<section class="bat-card" aria-labelledby="bat-guide-title">
+				<h2 id="bat-guide-title"><?php esc_html_e( 'Where you can generate alt text', 'brain-alt-text' ); ?></h2>
+				<dl class="bat-guide">
+					<div><dt><?php esc_html_e( 'One image', 'brain-alt-text' ); ?></dt><dd><?php esc_html_e( 'Open it in the Media Library. The Generate button is below the alternative text field.', 'brain-alt-text' ); ?></dd></div>
+					<div><dt><?php esc_html_e( 'Some images', 'brain-alt-text' ); ?></dt><dd>
+						<?php
+						printf(
+							/* translators: %s: Link "list of images without alt text". */
+							esc_html__( 'Use the Alt text column in the %s. To do several at once, tick them and choose the bulk action.', 'brain-alt-text' ),
+							'<a href="' . esc_url( Media_Library::url( 'missing' ) ) . '">' . esc_html__( 'list of images without alt text', 'brain-alt-text' ) . '</a>'
+						);
+						?>
+					</dd></div>
+					<div><dt><?php esc_html_e( 'All images', 'brain-alt-text' ); ?></dt><dd><?php esc_html_e( 'Use the button at the top of this page.', 'brain-alt-text' ); ?></dd></div>
+					<div><dt><?php esc_html_e( 'New uploads', 'brain-alt-text' ); ?></dt><dd>
+						<span data-part="uploads"></span>
+						<a href="<?php echo esc_url( self::url( 'settings' ) ); ?>#bat-automation"><?php esc_html_e( 'Change', 'brain-alt-text' ); ?></a>
+					</dd></div>
+				</dl>
+			</section>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Prints the steps that are left before the first use.
+	 *
+	 * @return void
+	 */
+	private function render_setup(): void {
+		$providers = array() !== $this->catalog->providers();
+		$consent   = $this->settings->has_consent();
+		$steps     = array(
+			array( $providers, __( 'Add an AI provider', 'brain-alt-text' ), __( 'Install one under Settings > Connectors and enter your API key there.', 'brain-alt-text' ), admin_url( 'options-connectors.php' ), __( 'Open Connectors', 'brain-alt-text' ) ),
+			array( $consent, __( 'Approve it for this site', 'brain-alt-text' ), __( 'Read what is sent and to whom, then agree. Nothing leaves your site before that.', 'brain-alt-text' ), self::url( 'settings' ), __( 'Choose and approve', 'brain-alt-text' ) ),
+			array( false, $consent ? __( 'Switch processing on', 'brain-alt-text' ) : __( 'Generate your first alt text', 'brain-alt-text' ), $consent ? __( 'The provider is approved, but processing is switched off.', 'brain-alt-text' ) : __( 'Start with one image, then do the whole library.', 'brain-alt-text' ), $consent ? self::url( 'settings' ) : '', __( 'Open settings', 'brain-alt-text' ) ),
+		);
+		$current   = true;
+
+		echo '<section class="bat-card" aria-labelledby="bat-setup-title"><h2 id="bat-setup-title">' . esc_html__( 'Set up in three steps', 'brain-alt-text' ) . '</h2><ol class="bat-steps">';
+		foreach ( $steps as list( $done, $title, $text, $url, $button ) ) {
+			$active  = ! $done && $current;
+			$current = $current && $done;
+			printf(
+				'<li class="%s"%s><h3>%s%s</h3><p>%s</p>%s</li>',
+				esc_attr( $done ? 'is-done' : ( $active ? 'is-current' : '' ) ),
+				$active ? ' aria-current="step"' : '',
+				esc_html( $title ),
+				$done ? ' <span class="bat-badge is-good">' . esc_html__( 'Done', 'brain-alt-text' ) . '</span>' : '',
+				esc_html( $text ),
+				$active && '' !== $url ? '<p><a class="button button-primary" href="' . esc_url( $url ) . '">' . esc_html( $button ) . '</a></p>' : ''
+			);
+		}
+		echo '</ol></section>';
 	}
 
 	/**
@@ -303,7 +387,7 @@ class Admin_Page {
 		if ( ! $this->settings->can_process() ) {
 			wp_admin_notice( __( 'Processing is switched off. You can dismiss or mark images, but not generate or save suggestions.', 'brain-alt-text' ), array( 'type' => 'info' ) );
 		}
-		echo '<h2 class="screen-reader-text">' . esc_html__( 'Images', 'brain-alt-text' ) . '</h2>';
+		echo '<div class="bat-intro"><h2>' . esc_html__( 'Review suggestions', 'brain-alt-text' ) . '</h2><p>' . esc_html__( 'Check the text, change it if needed, then save it. Nothing on this page is used on your site until you save it.', 'brain-alt-text' ) . '</p></div>';
 		$this->table->views();
 		echo '<div id="brain-alt-text-images">';
 		$this->table->display();

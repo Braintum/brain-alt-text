@@ -127,6 +127,27 @@ class Review_Service {
 	}
 
 	/**
+	 * Saves text a person wrote. As in the alt text field of WordPress, the rules for generated text do not apply.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int    $attachment_id Attachment ID.
+	 * @param string $alt           Text, unslashed. May be empty.
+	 * @param string $expected      Alt text the person saw.
+	 * @return true|\WP_Error
+	 */
+	public function write( int $attachment_id, string $alt, string $expected ) {
+		if ( (string) get_post_meta( $attachment_id, Attachment_Repository::META_ALT, true ) !== $expected ) {
+			return new \WP_Error( 'brain_alt_text_stale', __( 'The alt text was changed by someone else. Reload the page and check it.', 'brain-alt-text' ), array( 'status' => 409 ) );
+		}
+
+		// The watchers in Plugin record this like any other change by a person.
+		update_post_meta( $attachment_id, Attachment_Repository::META_ALT, wp_slash( sanitize_text_field( $alt ) ) );
+
+		return true;
+	}
+
+	/**
 	 * Rejects a suggestion. The image is not suggested again automatically.
 	 *
 	 * @since 1.0.0

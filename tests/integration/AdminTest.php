@@ -113,7 +113,8 @@ class AdminTest extends TestCase {
 		);
 		$this->assertSame( array( 'error' ), $this->submit( Settings_Screen::APPROVE, $form ) );
 		$form['agree'] = '1';
-		$this->assertSame( array( 'error' ), $this->submit( Settings_Screen::APPROVE, array( 'provider' => 'beta' ) + $form ) );
+		$this->assertSame( array( 'error' ), $this->submit( Settings_Screen::APPROVE, array( 'provider' => 'unknown' ) + $form ) );
+		$this->assertSame( array( 'error' ), $this->submit( Settings_Screen::APPROVE, array( 'provider' => '' ) + $form ) );
 		( new Settings() )->update( array( 'include_title_context' => true ) );
 		$this->assertSame( array( 'error' ), $this->submit( Settings_Screen::APPROVE, $form ) );
 		$this->assertFalse( ( new Settings() )->has_consent() );
@@ -121,7 +122,27 @@ class AdminTest extends TestCase {
 		$this->assertTrue( ( new Settings() )->can_process() );
 		$this->submit( Settings_Screen::REVOKE, array() );
 		$this->assertFalse( ( new Settings() )->has_consent() );
-		$this->assertSame( array(), Fake_State::$calls );
+		$this->assertSame( array(), preg_grep( '/generate/', Fake_State::$calls ), 'Approving sends no image.' );
+	}
+
+	public function test_approval_uses_the_provider_chosen_in_the_form() {
+		( new Settings() )->update(
+			array(
+				'provider_id' => 'alpha',
+				'model_id'    => 'alpha-vision',
+			)
+		);
+		$this->submit(
+			Settings_Screen::APPROVE,
+			array(
+				'provider' => 'beta',
+				'titles'   => '0',
+				'agree'    => '1',
+			)
+		);
+		$settings = ( new Settings() )->all();
+		$this->assertSame( array( 'beta', 'beta', '' ), array( $settings['provider_id'], $settings['consented_provider'], $settings['model_id'] ), 'A model of another provider is not kept.' );
+		$this->assertSame( array(), preg_grep( '/alpha/', Fake_State::$calls ), 'Only the approved provider was asked for its models.' );
 	}
 
 	/** @dataProvider data_actions */
@@ -158,7 +179,9 @@ class AdminTest extends TestCase {
 		$jobs->record( $job, array( 'candidate' => '</textarea><script>candidate</script>' ) );
 		$jobs->finish( $job, Job_Repository::REVIEW, 'requested' );
 
-		$this->assertStringContainsString( 'brain-alt-text-overview', $this->page( 'overview' ) );
+		$overview = $this->page( 'overview' );
+		$this->assertStringContainsString( 'brain-alt-text-overview', $overview );
+		$this->assertStringNotContainsString( 'bat-setup-title', $overview, 'Setup is done.' );
 		$settings = $this->page( 'settings' );
 		$this->assertStringContainsString( 'Withdraw approval', $settings );
 		$images = $this->page( 'images' );
@@ -184,11 +207,43 @@ class AdminTest extends TestCase {
 		$this->assertStringContainsString( 'without camera and location data', reset( $parts )['policy_text'] );
 	}
 
+	public function test_setup_shows_the_next_step() {
+		$this->assertStringContainsString( 'Choose and approve', $this->page( 'overview' ) );
+		$this->approve()->update( array( 'enabled' => false ) );
+		$this->assertStringContainsString( 'Switch processing on', $this->page( 'overview' ) );
+	}
+
+	public function test_model_dropdown_lists_small_models_first_and_keeps_the_saved_one() {
+		$this->approve( 'alpha', array( 'model_id' => 'alpha-old' ) );
+		update_option(
+			Provider_Catalog::MODELS_OPTION,
+			array(
+				'provider' => 'alpha',
+				'models'   => array(
+					'alpha-large' => 'Large',
+					'alpha-mini'  => 'Mini',
+				),
+			)
+		);
+		$screen = new Settings_Screen( new Settings(), new Provider_Catalog() );
+		$groups = $screen->models( 'alpha', 'alpha-old' );
+		$this->assertSame( array( '', 'Small models', 'Other models' ), array_keys( $groups ) );
+		$this->assertSame( array( '', 'alpha-old' ), array_keys( $groups[''] ) );
+		$this->assertSame( array( 'alpha-mini' => 'Mini' ), $groups['Small models'] );
+		$this->assertSame( array( '' ), array_keys( $screen->models( 'beta', '' ) ), 'The list of another provider is not used.' );
+		$this->assertStringContainsString( '<optgroup label="Small models">', $this->page( 'settings' ) );
+		foreach ( array( 'gpt-5.4-mini', 'gpt-5.4-nano-2026-03-17', 'claude-haiku-5-5', 'gemini-2.5-flash' ) as $id ) {
+			$this->assertTrue( Provider_Catalog::is_small( $id ), $id );
+		}
+		foreach ( array( 'gemini-2.5-pro', 'gpt-5.4', 'administrator-1' ) as $id ) {
+			$this->assertFalse( Provider_Catalog::is_small( $id ), $id );
+		}
+	}
+
 	public function test_disclosure_names_the_provider_and_what_is_sent() {
-		$this->assertStringNotContainsString( 'name="agree"', $this->page( 'settings' ) );
 		( new Settings() )->update( array( 'provider_id' => 'beta' ) );
 		$html = $this->page( 'settings' );
-		$this->assertStringContainsString( 'I approve sending this data to Beta.', $html );
+		$this->assertStringContainsString( 'I approve sending this data to <strong data-part="provider-name">Beta</strong>.', $html );
 		$this->assertStringNotContainsString( '<li>the title of the image</li>', $html );
 		( new Settings() )->update( array( 'include_title_context' => true ) );
 		$this->assertStringContainsString( '<li>the title of the image</li>', $this->page( 'settings' ) );
@@ -202,21 +257,28 @@ class AdminTest extends TestCase {
 		$this->assertFalse( wp_style_is( 'brain-alt-text-admin' ) );
 	}
 
-	public function test_attachment_box() {
+	public function test_attachment_screen_says_why_generating_is_not_possible() {
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
 		$plugin = new Plugin();
-		$screen = new Attachment_Screen( new Settings(), new Job_Repository(), new Attachment_Repository(), $plugin );
+		$screen = new Attachment_Screen( $plugin );
 		$id     = $this->attach( 'a.jpg', $this->image(), 'image/jpeg' );
-		$render = static function () use ( $screen, $id ) {
+		$render = function () use ( $screen, $id ) {
 			ob_start();
-			$screen->render( get_post( $id ) );
-			return (string) ob_get_clean();
+			$screen->render_control( get_post( $id ) );
+			$this->assertSame( 1, preg_match( '/data-mode="field" data-state="([^"]*)"/', (string) ob_get_clean(), $match ) );
+			return json_decode( html_entity_decode( $match[1], ENT_QUOTES ), true );
 		};
-		$this->assertStringNotContainsString( 'data-part="generate"', $render() );
+		$state  = $render();
+		$this->assertFalse( $state['can'] );
+		$this->assertStringContainsString( 'No AI provider', $state['note'] );
+		$this->assertStringContainsString( 'tab=settings', $state['link'] );
 		$this->approve();
-		$this->assertStringContainsString( 'data-part="generate"', $render() );
+		$this->assertTrue( $render()['can'] );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
-		$this->assertStringNotContainsString( 'data-part="generate"', $render() );
+		$state = $render();
+		$this->assertFalse( $state['can'] );
+		$this->assertStringContainsString( 'Only administrators', $state['note'] );
+		$this->assertSame( '', $state['link'] );
 
 		$_POST = array(
 			'post_ID'              => $id,

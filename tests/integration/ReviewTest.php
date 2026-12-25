@@ -322,7 +322,7 @@ class ReviewTest extends TestCase {
 		$this->call( 403, '/models' );
 		$this->assertSame( array(), Fake_State::$calls );
 		$this->approve();
-		$this->assertSame( array( 'alpha-vision', 'alpha-vision-pro' ), array_column( $this->call( 200, '/models' ), 'id' ) );
+		$this->assertSame( array( '', 'alpha-vision', 'alpha-vision-pro' ), array_column( $this->call( 200, '/models' ), 'id' ) );
 		$this->assertSame( array(), Fake_State::calls_to( 'beta' ) );
 		Fake_State::$configured['alpha'] = false;
 		$this->call( 502, '/models' );

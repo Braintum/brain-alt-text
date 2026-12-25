@@ -72,7 +72,7 @@ class Attachment_Repository {
 		if ( ! $post || 'attachment' !== $post->post_type || 'trash' === $post->post_status ) {
 			return new \WP_Error( 'brain_alt_text_not_attachment', __( 'This is not a Media Library item.', 'brain-alt-text' ) );
 		}
-		if ( ! in_array( $post->post_mime_type, Image_Preparer::MIME_TYPES, true ) ) {
+		if ( ! Image_Preparer::supports( $post->post_mime_type ) ) {
 			return new \WP_Error( 'brain_alt_text_unsupported_type', __( 'Only JPEG, PNG and WebP images are supported.', 'brain-alt-text' ) );
 		}
 		if ( get_post_meta( $attachment_id, self::META_DECORATIVE, true ) ) {

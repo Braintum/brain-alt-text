@@ -78,6 +78,30 @@ class REST_Controller {
 			$manage
 		);
 
+		$this->route(
+			'/attachments',
+			'GET',
+			array( $this, 'attachments' ),
+			static fn(): bool => current_user_can( 'upload_files' ),
+			array(
+				'ids' => array(
+					'type'     => 'array',
+					'items'    => array( 'type' => 'integer' ),
+					'maxItems' => 200,
+					'required' => true,
+				),
+			)
+		);
+		$this->route(
+			'/attachments/(?P<id>\d+)/alt',
+			'POST',
+			array( $this, 'write' ),
+			$decide,
+			array(
+				'alt'      => $this->text(),
+				'expected' => $this->text(),
+			)
+		);
 		$this->route( '/attachments/(?P<id>\d+)/generate', 'POST', array( $this, 'generate' ), fn( \WP_REST_Request $request ): bool => $this->plugin->can_generate( (int) $request['id'] ) );
 		$this->route(
 			'/attachments/(?P<id>\d+)/approve',
@@ -213,6 +237,32 @@ class REST_Controller {
 	}
 
 	/**
+	 * States of images for the control in the Media Library. Images the user may not edit are left out.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function attachments( \WP_REST_Request $request ): array {
+		return array_values( $this->plugin->image_state()->get( array_map( 'intval', $request['ids'] ) ) );
+	}
+
+	/**
+	 * Saves text a person wrote.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	public function write( \WP_REST_Request $request ) {
+		$saved = $this->plugin->reviews()->write( (int) $request['id'], $request['alt'], $request['expected'] );
+
+		return is_wp_error( $saved ) ? $saved : array( 'message' => __( 'Saved', 'brain-alt-text' ) );
+	}
+
+	/**
 	 * Generates a suggestion for one image.
 	 *
 	 * @since 1.0.0
@@ -307,9 +357,9 @@ class REST_Controller {
 	}
 
 	/**
-	 * Lists the models of the approved provider.
+	 * Loads the models of the approved provider and returns the options for the dropdown.
 	 *
-	 * @return array<int, array{id: string, name: string}>|\WP_Error
+	 * @return array<int, array{id: string, name: string, group: string}>|\WP_Error
 	 */
 	private function models() {
 		$models = ( new Provider_Catalog() )->models( $this->settings );
@@ -317,12 +367,16 @@ class REST_Controller {
 			return $models;
 		}
 
-		$list = array();
-		foreach ( $models as $id => $name ) {
-			$list[] = array(
-				'id'   => (string) $id,
-				'name' => $name,
-			);
+		$settings = $this->settings->all();
+		$list     = array();
+		foreach ( ( new Settings_Screen( $this->settings, new Provider_Catalog() ) )->models( $settings['provider_id'], $settings['model_id'] ) as $group => $options ) {
+			foreach ( $options as $id => $name ) {
+				$list[] = array(
+					'id'    => (string) $id,
+					'name'  => $name,
+					'group' => $group,
+				);
+			}
 		}
 
 		return $list;

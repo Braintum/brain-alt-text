@@ -58,6 +58,8 @@ class Overview {
 		return array(
 			'allowed'  => $allowed,
 			'provider' => '' === $settings['provider_id'] ? '' : $this->catalog->name( $settings['provider_id'] ),
+			'model'    => $settings['model_id'],
+			'coverage' => ( new Coverage() )->counts(),
 			'uploads'  => $settings['auto_uploads'],
 			'review'   => 'review_all' === $settings['apply_mode'],
 			'paused'   => $paused,
@@ -73,6 +75,7 @@ class Overview {
 			),
 			'usage'    => $this->limiter->usage()['day'],
 			'limit'    => $settings['max_requests_day'],
+			'pace'     => $settings['max_requests_minute'],
 			'limited'  => $this->limiter->usage()['day'] >= $settings['max_requests_day'],
 			'maxRun'   => $settings['max_images_run'],
 			'run'      => array(

@@ -100,13 +100,13 @@ class Job_List_Table extends \WP_List_Table {
 	 * @return array<string, string>
 	 */
 	public function get_columns(): array {
-		return array(
+		$columns = array(
 			'image'      => __( 'Image', 'brain-alt-text' ),
-			'current'    => __( 'Current alt text', 'brain-alt-text' ),
-			'suggestion' => __( 'Suggestion', 'brain-alt-text' ),
-			'state'      => __( 'Status', 'brain-alt-text' ),
-			'actions'    => __( 'Actions', 'brain-alt-text' ),
+			'suggestion' => Job_Repository::REVIEW === $this->status ? __( 'Suggested alt text', 'brain-alt-text' ) : __( 'Alt text', 'brain-alt-text' ),
+			'state'      => __( 'Details', 'brain-alt-text' ),
 		);
+
+		return Job_Repository::REVIEW === $this->status ? array( 'cb' => '<input type="checkbox">' ) + $columns : $columns;
 	}
 
 	/**
@@ -117,6 +117,11 @@ class Job_List_Table extends \WP_List_Table {
 	 * @return void
 	 */
 	public function no_items(): void {
+		if ( Job_Repository::REVIEW === $this->status ) {
+			echo '<strong>' . esc_html__( 'No images to review.', 'brain-alt-text' ) . '</strong> ';
+			printf( '<a href="%s">%s</a>', esc_url( Media_Library::url( 'missing' ) ), esc_html__( 'Show images without alt text', 'brain-alt-text' ) );
+			return;
+		}
 		esc_html_e( 'No images with this status.', 'brain-alt-text' );
 	}
 
@@ -144,12 +149,15 @@ class Job_List_Table extends \WP_List_Table {
 	}
 
 	/**
-	 * Leaves out the bulk action bar, but keeps the page links.
+	 * Shows one button for selected suggestions instead of the bulk action bar, and the page links.
 	 *
 	 * @param string $which Position: top or bottom.
 	 * @return void
 	 */
 	protected function display_tablenav( $which ): void {
+		if ( 'top' === $which && Job_Repository::REVIEW === $this->status && $this->has_items() ) {
+			echo '<div class="bat-bulk"><button type="button" class="button button-primary" id="bat-save-picked" disabled>' . esc_html__( 'Save selected', 'brain-alt-text' ) . '</button> <span role="status" id="bat-picked"></span></div>';
+		}
 		if ( $this->get_pagination_arg( 'total_pages' ) > 1 ) {
 			echo '<div class="tablenav ' . esc_attr( $which ) . '">';
 			$this->pagination( $which );
@@ -179,36 +187,49 @@ class Job_List_Table extends \WP_List_Table {
 	}
 
 	/**
-	 * Current alt text column.
+	 * Checkbox column. Suggestions that replace a text are saved one by one.
 	 *
 	 * @param object $job Job.
 	 * @return string
 	 */
-	protected function column_current( $job ): string {
-		$alt = $this->alt( $job );
+	protected function column_cb( $job ): string {
+		$id = (int) $job->attachment_id;
+		if ( ! Plugin::can_decide( $id ) || '' !== trim( $this->alt( $job ) ) || '' === trim( (string) $job->candidate ) ) {
+			return '';
+		}
 
-		return '' === trim( $alt ) ? '<em>' . esc_html__( 'None', 'brain-alt-text' ) . '</em>' : esc_html( $alt );
+		return sprintf(
+			'<input type="checkbox" class="bat-pick" id="bat-pick-%1$d"><label for="bat-pick-%1$d" class="screen-reader-text">%2$s</label>',
+			$id,
+			/* translators: %s: Image title. */
+			esc_html( sprintf( __( 'Select %s', 'brain-alt-text' ), get_the_title( $id ) ) )
+		);
 	}
 
 	/**
-	 * Suggestion column. Open suggestions can be edited.
+	 * Text column. Open suggestions can be edited, with the buttons right below.
 	 *
 	 * @param object $job Job.
 	 * @return string
 	 */
 	protected function column_suggestion( $job ): string {
+		$alt = $this->alt( $job );
 		if ( Job_Repository::REVIEW !== $job->status ) {
-			return '';
+			$text = '' === trim( $alt ) ? '<span class="bat-badge is-missing">' . esc_html__( 'Missing', 'brain-alt-text' ) . '</span>' : esc_html( $alt );
+			return '<p class="bat-text">' . $text . '</p>' . $this->actions( $job );
 		}
 
+		$current = '' === trim( $alt ) ? '' : '<p class="bat-current"><strong>' . esc_html__( 'Current text:', 'brain-alt-text' ) . '</strong> ' . esc_html( $alt ) . '</p>';
+
 		return sprintf(
-			'<label class="screen-reader-text" for="bat-alt-%1$d">%2$s</label><textarea id="bat-alt-%1$d" rows="4" data-expected="%3$s">%4$s</textarea>',
+			'%5$s<label class="screen-reader-text" for="bat-alt-%1$d">%2$s</label><textarea id="bat-alt-%1$d" rows="3" data-expected="%3$s">%4$s</textarea>',
 			(int) $job->attachment_id,
 			/* translators: %s: Image title. */
 			esc_html( sprintf( __( 'Suggested alt text for %s', 'brain-alt-text' ), get_the_title( (int) $job->attachment_id ) ) ),
-			esc_attr( $this->alt( $job ) ),
-			esc_textarea( (string) $job->candidate )
-		);
+			esc_attr( $alt ),
+			esc_textarea( (string) $job->candidate ),
+			$current
+		) . $this->actions( $job );
 	}
 
 	/**
@@ -231,12 +252,12 @@ class Job_List_Table extends \WP_List_Table {
 	}
 
 	/**
-	 * Actions column.
+	 * Buttons of a row.
 	 *
 	 * @param object $job Job.
 	 * @return string
 	 */
-	protected function column_actions( $job ): string {
+	private function actions( $job ): string {
 		$id = (int) $job->attachment_id;
 		if ( ! Plugin::can_decide( $id ) ) {
 			return '';
@@ -250,16 +271,16 @@ class Job_List_Table extends \WP_List_Table {
 				$buttons[] = $has_text
 					? $this->button( 'approve', __( 'Replace alt text', 'brain-alt-text' ), 'button-primary', __( 'Replace the current alt text of this image?', 'brain-alt-text' ) )
 					: $this->button( 'approve', __( 'Save as alt text', 'brain-alt-text' ), 'button-primary' );
-				$buttons[] = $this->button( 'generate', __( 'New suggestion', 'brain-alt-text' ), '', $again );
-				$buttons[] = $this->button( 'dismiss', __( 'Dismiss', 'brain-alt-text' ) );
-				$buttons[] = $this->button( 'decorative', __( 'Mark as decorative', 'brain-alt-text' ) );
-				$buttons[] = $this->button( 'excluded', __( 'Exclude', 'brain-alt-text' ) );
+				$buttons[] = $this->button( 'generate', __( 'Try again', 'brain-alt-text' ), '', $again );
+				$buttons[] = $this->link( 'dismiss', __( 'Dismiss', 'brain-alt-text' ) );
+				$buttons[] = $this->link( 'decorative', __( 'Decorative', 'brain-alt-text' ) );
+				$buttons[] = $this->link( 'excluded', __( 'Never send to AI', 'brain-alt-text' ) );
 				break;
 			case Job_Repository::QUEUED:
 			case Job_Repository::RETRY_WAIT:
 			case Job_Repository::RUNNING:
 				$buttons[] = $this->button( 'cancel', __( 'Cancel', 'brain-alt-text' ) );
-				$buttons[] = $this->button( 'excluded', __( 'Exclude', 'brain-alt-text' ) );
+				$buttons[] = $this->link( 'excluded', __( 'Never send to AI', 'brain-alt-text' ) );
 				break;
 			case Job_Repository::SKIPPED:
 				if ( in_array( $job->reason, array( 'decorative', 'excluded' ), true ) ) {
@@ -299,11 +320,22 @@ class Job_List_Table extends \WP_List_Table {
 	 */
 	private function button( string $action, string $label, string $class_name = '', string $confirm = '' ): string {
 		return sprintf(
-			'<button type="button" class="button button-small %s" data-action="%s"%s>%s</button>',
-			esc_attr( $class_name ),
+			'<button type="button" class="%s" data-action="%s"%s>%s</button>',
+			esc_attr( trim( 'button ' . $class_name ) ),
 			esc_attr( $action ),
 			'' === $confirm ? '' : ' data-confirm="' . esc_attr( $confirm ) . '"',
 			esc_html( $label )
 		);
+	}
+
+	/**
+	 * A less important action, shown as a link.
+	 *
+	 * @param string $action Action.
+	 * @param string $label  Label.
+	 * @return string
+	 */
+	private function link( string $action, string $label ): string {
+		return sprintf( '<button type="button" class="button-link" data-action="%s">%s</button>', esc_attr( $action ), esc_html( $label ) );
 	}
 }

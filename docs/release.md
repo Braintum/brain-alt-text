@@ -9,7 +9,7 @@ bin/build.sh      # prints the SHA-256 of the ZIP
 wp plugin check dist/brain-alt-text/
 ```
 
-The same commit gives the same ZIP on the same machine. Commit first, then build. The files in `.wordpress-org/` go to the `assets` folder of the WordPress.org SVN repository, not into the ZIP. The screenshots show drawn images and simulated answers.
+The same commit gives the same ZIP on the same machine. Commit first, then build. The files in `.wordpress-org/` go to the `assets` folder of the WordPress.org SVN repository, not into the ZIP. The screenshots show drawn images and simulated answers. Take them again after every visible change.
 
 For a new version, change it in four places: the header and constant in `brain-alt-text.php`, and `Stable tag` and the changelog in `readme.txt`.
 

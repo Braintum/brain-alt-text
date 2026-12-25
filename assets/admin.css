@@ -1,48 +1,622 @@
+/* Media > Brain Alt Text: dashboard, review and settings. */
+.brain-alt-text {
+	--bat-accent: var(--wp-admin-theme-color, #2271b1);
+	--bat-line: #dcdcde;
+	--bat-muted: #50575e;
+	--bat-good: #007017;
+	--bat-bad: #d63638;
+	max-width: 1100px;
+}
+
 /* The button styles of WordPress would otherwise show hidden buttons. */
-.brain-alt-text [hidden],
-#brain-alt-text-box [hidden] {
+.brain-alt-text [hidden] {
 	display: none !important;
 }
 
-.brain-alt-text-counts {
-	max-width: 30em;
-	margin: 1em 0;
+.bat-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
 }
 
-.brain-alt-text-counts td {
-	text-align: end;
+.bat-connection {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	border: 1px solid var(--bat-line);
+	border-radius: 16px;
+	background: #fff;
+	color: #2c3338;
+	text-decoration: none;
+}
+
+.bat-connection::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--bat-bad);
+}
+
+.bat-connection.is-ready::before {
+	background: var(--bat-good);
+}
+
+.bat-tabs {
+	display: flex;
+	gap: 24px;
+	margin: 12px 0 20px;
+	border-bottom: 1px solid var(--bat-line);
+}
+
+.bat-tabs a {
+	margin-bottom: -1px;
+	padding: 10px 2px;
+	border-bottom: 3px solid transparent;
+	color: #2c3338;
+	font-size: 14px;
+	text-decoration: none;
+}
+
+.bat-tabs a:hover {
+	color: var(--bat-accent);
+}
+
+.bat-tabs a[aria-current] {
+	border-color: var(--bat-accent);
+	font-weight: 600;
+}
+
+.bat-count {
+	display: inline-block;
+	min-width: 10px;
+	margin-inline-start: 4px;
+	padding: 1px 6px;
+	border-radius: 10px;
+	background: var(--bat-accent);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.bat-card {
+	margin: 0 0 20px;
+	padding: 24px;
+	border: 1px solid var(--bat-line);
+	border-radius: 8px;
+	background: #fff;
+}
+
+.bat-card h2,
+.bat-card h3 {
+	margin: 0 0 8px;
+}
+
+.bat-card h2 {
+	font-size: 16px;
+}
+
+.bat-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.bat-alert {
+	margin: 0 0 20px;
+	padding: 12px 16px;
+	border-inline-start: 4px solid #dba617;
+	border-radius: 4px;
+	background: #fcf9e8;
+}
+
+.bat-alert.is-error {
+	border-color: var(--bat-bad);
+	background: #fcf0f1;
+}
+
+/* Setup */
+.bat-steps {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 24px;
+	margin: 16px 0 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: bat-step;
+}
+
+.bat-steps li {
+	margin: 0;
+	padding-top: 12px;
+	border-top: 3px solid var(--bat-line);
+	color: var(--bat-muted);
+	counter-increment: bat-step;
+}
+
+.bat-steps h3::before {
+	content: counter(bat-step) ". ";
+}
+
+.bat-steps .is-current {
+	border-color: var(--bat-accent);
+	color: inherit;
+}
+
+.bat-steps .is-done {
+	border-color: var(--bat-good);
+}
+
+/* Coverage and bulk run */
+.bat-coverage {
+	display: grid;
+	grid-template-columns: 200px 1fr;
+	align-items: center;
+	gap: 16px 32px;
+}
+
+.bat-coverage .bat-percent {
+	margin: 0;
+	font-size: 44px;
+	font-weight: 600;
+	line-height: 1.1;
 	font-variant-numeric: tabular-nums;
 }
 
-.brain-alt-text progress {
-	width: 100%;
-	max-width: 30em;
+.bat-bar {
+	overflow: hidden;
+	height: 12px;
+	border-radius: 6px;
+	background: #f0d5d6;
 }
 
-.brain-alt-text-prompt {
-	max-width: 60em;
-	padding: 1em;
+.bat-bar span {
+	display: block;
+	height: 100%;
+	background: var(--bat-good);
+	transition: width 0.4s;
+}
+
+.bat-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 28px;
+	margin: 14px 0 0;
+}
+
+.bat-legend li {
+	margin: 0;
+}
+
+.bat-legend a {
+	color: #2c3338;
+}
+
+.bat-legend strong {
+	font-size: 15px;
+}
+
+.bat-legend li::before {
+	content: "";
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	margin-inline-end: 6px;
+	border-radius: 2px;
+	background: #a7aaad;
+}
+
+.bat-legend .is-present::before {
+	background: var(--bat-good);
+}
+
+.bat-legend .is-missing::before {
+	background: var(--bat-bad);
+}
+
+.bat-run {
+	margin: 24px -24px -24px;
+	padding: 20px 24px;
+	border-top: 1px solid var(--bat-line);
+	border-radius: 0 0 8px 8px;
+	background: #f6f7f7;
+}
+
+.bat-run p {
+	margin: 8px 0;
+}
+
+.bat-run progress {
+	width: 100%;
+	height: 12px;
+	accent-color: var(--bat-accent);
+}
+
+/* Activity */
+.bat-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 16px;
+	margin-bottom: 20px;
+}
+
+.bat-tile {
+	padding: 16px 20px;
+	border: 1px solid var(--bat-line);
+	border-radius: 8px;
 	background: #fff;
-	border: 1px solid #c3c4c7;
-	white-space: pre-wrap;
+}
+
+.bat-tile,
+.bat-tile a {
+	color: #2c3338;
+	text-decoration: none;
+}
+
+a.bat-tile:hover,
+.bat-tile a:hover {
+	border-color: var(--bat-accent);
+	color: var(--bat-accent);
+}
+
+.bat-tile strong {
+	display: block;
+	font-size: 24px;
+	line-height: 1.3;
+	font-variant-numeric: tabular-nums;
+}
+
+.bat-tile[data-tile="review"].has-items {
+	border-color: var(--bat-accent);
+	box-shadow: inset 0 0 0 1px var(--bat-accent);
+}
+
+.bat-guide {
+	margin: 0;
+}
+
+.bat-guide > div {
+	display: grid;
+	grid-template-columns: 200px 1fr;
+	gap: 4px 32px;
+	padding: 12px 0;
+	border-top: 1px solid #f0f0f1;
+}
+
+.bat-guide dt {
+	font-weight: 600;
+}
+
+.bat-guide dd {
+	margin: 0;
+}
+
+/* Review */
+.bat-intro p {
+	color: var(--bat-muted);
+}
+
+.bat-bulk {
+	clear: both;
+	margin: 0 0 12px;
+}
+
+.brain-alt-text .wp-list-table {
+	border-color: var(--bat-line);
+}
+
+.brain-alt-text .wp-list-table tbody td {
+	padding-block: 16px;
+}
+
+.brain-alt-text .wp-list-table tbody .check-column {
+	padding-top: 16px;
+}
+
+.brain-alt-text .wp-list-table p:first-child {
+	margin-top: 0;
+}
+
+.brain-alt-text .column-image {
+	width: 22%;
 }
 
 .brain-alt-text .column-image img {
 	float: inline-start;
-	width: 60px;
-	height: 60px;
-	margin-inline-end: 10px;
+	width: 72px;
+	height: 72px;
+	margin-inline-end: 12px;
+	border-radius: 4px;
 	object-fit: cover;
 }
 
-.brain-alt-text .column-suggestion {
-	width: 30%;
+.brain-alt-text .column-state {
+	width: 20%;
+	color: var(--bat-muted);
 }
 
 .brain-alt-text .column-suggestion textarea {
 	width: 100%;
 }
 
-.brain-alt-text-actions .button {
-	margin: 0 0 4px;
+.brain-alt-text .bat-text,
+.brain-alt-text .bat-current {
+	margin: 0 0 8px;
+}
+
+.brain-alt-text-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 14px;
+	margin-top: 8px;
+}
+
+.brain-alt-text-actions p {
+	flex-basis: 100%;
+	margin: 0;
+	outline: none;
+}
+
+.brain-alt-text-actions p:empty {
+	display: none;
+}
+
+/* Settings */
+.bat-setting {
+	display: grid;
+	grid-template-columns: 240px 1fr;
+	gap: 16px 48px;
+	/* Keeps the title visible below the admin bar after a jump from the dashboard. */
+	scroll-margin-top: 48px;
+}
+
+.bat-setting-head p {
+	color: var(--bat-muted);
+}
+
+.bat-fields {
+	min-width: 0;
+}
+
+.bat-fields > :first-child {
+	margin-top: 0;
+}
+
+.bat-field {
+	min-width: 0;
+	margin: 0 0 24px;
+	padding: 0;
+	border: 0;
+}
+
+.bat-fields > .bat-field:last-child {
+	margin-bottom: 0;
+}
+
+.bat-label {
+	display: block;
+	margin: 0 0 6px;
+	padding: 0;
+	font-weight: 600;
+}
+
+.bat-field > select,
+.bat-field > textarea {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+}
+
+.bat-field > select {
+	max-width: 420px;
+	min-height: 40px;
+}
+
+.brain-alt-text .description {
+	margin: 6px 0 0;
+	color: var(--bat-muted);
+	font-size: 12px;
+}
+
+.bat-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 0 24px;
+}
+
+.bat-number input {
+	width: 100px;
+	min-height: 40px;
+}
+
+.bat-below {
+	margin: -16px 0 16px;
+}
+
+.bat-toggle {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.bat-toggle .bat-label {
+	margin: 0;
+}
+
+.bat-toggle .description {
+	margin-top: 2px;
+}
+
+.brain-alt-text input[role="switch"] {
+	position: relative;
+	flex: none;
+	width: 36px;
+	min-width: 36px;
+	height: 20px;
+	margin: 0;
+	border: 1px solid #757575;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: none;
+	cursor: pointer;
+}
+
+.brain-alt-text input[role="switch"]::before {
+	content: "" !important;
+	position: absolute;
+	inset-block-start: 3px;
+	inset-inline-start: 3px;
+	float: none;
+	width: 12px;
+	height: 12px;
+	margin: 0;
+	border-radius: 50%;
+	background: #757575;
+	transition: inset-inline-start 0.15s;
+}
+
+.brain-alt-text input[role="switch"]:checked {
+	border-color: var(--bat-accent);
+	background: var(--bat-accent);
+}
+
+.brain-alt-text input[role="switch"]:checked::before {
+	inset-inline-start: 19px;
+	background: #fff;
+}
+
+.brain-alt-text input[role="switch"]:focus-visible {
+	outline: 2px solid var(--bat-accent);
+	outline-offset: 2px;
+}
+
+.bat-choices {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 12px;
+}
+
+.bat-choices label {
+	display: flex;
+	gap: 10px;
+	padding: 14px;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+}
+
+.bat-choices label:has(:checked) {
+	border-color: var(--bat-accent);
+	box-shadow: inset 0 0 0 1px var(--bat-accent);
+}
+
+.bat-choices input {
+	flex: none;
+	margin-top: 1px;
+}
+
+.bat-choices .description {
+	display: block;
+	margin-top: 4px;
+}
+
+.bat-connected {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 24px;
+	padding: 16px;
+	border-radius: 6px;
+	background: #f6f7f7;
+}
+
+.bat-connected strong {
+	font-size: 15px;
+}
+
+.bat-disclosure {
+	margin-bottom: 16px;
+	padding: 16px 20px;
+	border-radius: 6px;
+	background: #f6f7f7;
+}
+
+.bat-setting summary {
+	cursor: pointer;
+	color: var(--bat-accent);
+}
+
+.bat-setting details[open] summary {
+	margin-bottom: 20px;
+}
+
+.bat-prompt {
+	overflow: auto;
+	max-height: 320px;
+	margin: 0;
+	padding: 16px;
+	border-radius: 6px;
+	background: #f6f7f7;
+	font-size: 12px;
+	white-space: pre-wrap;
+}
+
+.bat-save {
+	position: sticky;
+	z-index: 2;
+	inset-block-end: 0;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 14px 24px;
+	border: 1px solid var(--bat-line);
+	border-radius: 8px 8px 0 0;
+	background: #fff;
+	box-shadow: 0 -2px 8px rgb(0 0 0 / 6%);
+}
+
+@media screen and (max-width: 960px) {
+	.bat-setting,
+	.bat-coverage,
+	.bat-guide > div {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.bat-card {
+		padding: 16px;
+	}
+
+	.bat-run {
+		margin: 20px -16px -16px;
+		padding: 16px;
+	}
+
+	.brain-alt-text .column-image,
+	.brain-alt-text .column-state {
+		width: auto;
+	}
+
+	/* The text is the point of this list, so it does not wait behind the toggle of WordPress. */
+	.brain-alt-text .wp-list-table tr:not(.no-items) td.column-suggestion {
+		display: block !important;
+		padding: 0 10px 16px;
+	}
+
+	.brain-alt-text .wp-list-table td.column-suggestion::before {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.brain-alt-text * {
+		transition: none !important;
+	}
 }

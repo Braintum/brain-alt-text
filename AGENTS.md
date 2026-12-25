@@ -3,6 +3,7 @@
 WordPress plugin that generates image alt text with the core AI Client. It will be distributed on WordPress.org.
 
 - **Plan:** Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md` (brainvault MCP server). **Status:** `docs/ledger.md`. **Release steps:** `docs/release.md`.
+- **Read before changing a screen:** vault note `Projects/Brain Alt Text/02 UI and UX Guidelines`.
 - **Read before touching the gateway:** `docs/ai-client-notes.md`.
 
 ## Rules
@@ -16,6 +17,9 @@ WordPress plugin that generates image alt text with the core AI Client. It will 
 7. Site-wide actions need `manage_options`. Actions on one image go through `Plugin::can_decide()` or `Plugin::can_generate()`. No route accepts a prompt, provider, model, path or URL.
 8. Opening an admin page never contacts a provider and never starts work.
 9. No live provider calls, pushes, submissions or releases without the owner's approval.
+
+10. The control for one image exists once, in `assets/control.js`. Its state comes from `Image_State`. If something is not possible, it says why instead of disappearing.
+11. `Coverage` holds the only definition of "missing alt text". The dashboard and the Media Library filter both use it.
 
 ## Code
 

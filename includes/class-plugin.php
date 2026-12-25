@@ -95,7 +95,8 @@ class Plugin {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 		if ( is_admin() ) {
 			( new Admin_Page( $this->settings, $this->jobs, new Provider_Catalog(), $this ) )->boot();
-			( new Attachment_Screen( $this->settings, $this->jobs, $this->attachments, $this ) )->boot();
+			( new Attachment_Screen( $this ) )->boot();
+			( new Media_Library( $this->settings, $this->jobs, $this->attachments, $this ) )->boot();
 		}
 		add_action( 'admin_init', array( Installer::class, 'maybe_install' ) );
 		add_filter( 'wpmu_drop_tables', array( Installer::class, 'add_site_tables' ) );
@@ -122,6 +123,17 @@ class Plugin {
 	 */
 	public function reviews(): Review_Service {
 		return new Review_Service( $this->settings, $this->jobs, $this->attachments, new Image_Preparer(), $this->generation() );
+	}
+
+	/**
+	 * Creates the reader for what the screens show about single images.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return Image_State
+	 */
+	public function image_state(): Image_State {
+		return new Image_State( $this->settings, $this->jobs, $this->attachments, $this );
 	}
 
 	/**

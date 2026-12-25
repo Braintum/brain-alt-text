@@ -16,11 +16,14 @@ Brain Alt Text helps you fill in missing alternative text for the images in your
 
 **What it does**
 
-* Writes alt text for new uploads in the background, if you switch this on.
-* Counts existing images without alt text for free. You then decide whether to start.
-* Suggests alt text for a single image on its edit screen.
-* Lets you review, edit, save or dismiss suggestions.
-* Lets you mark images as decorative or excluded.
+* Shows how many of your images have alt text and how many are missing it.
+* Adds an "Alt text" column to the list view of the Media Library, where you can generate, write or edit each text.
+* Adds a filter for images without alt text and a bulk action for selected images.
+* Adds a Generate button below the alternative text field, on the edit screen of an image and in the media popup.
+* Fills in the whole library in the background. You see the number of images before you start.
+* Writes alt text for new uploads, if you switch this on.
+* Lets you review, edit, save or dismiss suggestions, one by one or several at once.
+* Lets you mark images as decorative, or never send them to AI.
 
 **You stay in control**
 
@@ -42,10 +45,10 @@ Brain Alt Text helps you fill in missing alternative text for the images in your
 
 1. Install and connect an AI provider under Settings > Connectors. The model must be able to read images.
 2. Install and activate Brain Alt Text.
-3. Open Media > Brain Alt Text > Settings, choose the provider and save.
-4. Read what is sent, then approve it.
-5. Choose "Load models" and pick a model. A small one is usually enough.
-6. Try one image on the Overview tab before you start with the whole library.
+3. Open Media > Brain Alt Text. The dashboard shows the next step.
+4. Choose the provider, read what is sent, then approve it. The plugin proposes a small model if the provider has one.
+5. Try one image: open it in the Media Library and choose "Generate alt text".
+6. Then do the rest from the dashboard.
 
 == Frequently Asked Questions ==
 
@@ -67,7 +70,11 @@ Images with an empty alt text are left out of a library run unless you include t
 
 = Nothing happens after I start. Why? =
 
-The work runs through WP-Cron, which needs visits to your site. On quiet sites, or when WP-Cron is disabled, let your server run `wp cron event run --due-now` every minute. The Overview tab shows whether work is late, paused or stopped by a problem, and whether the daily limit is reached.
+The work runs through WP-Cron, which needs visits to your site. On quiet sites, or when WP-Cron is disabled, let your server run `wp cron event run --due-now` every minute. The dashboard shows whether work is late, paused or stopped by a problem, and whether the daily limit is reached.
+
+= Where do I find images without alt text? =
+
+Open the Media Library, switch to the list view and choose "Missing alt text" in the filter. The number on the dashboard leads there, too.
 
 = Why did a suggestion go to review? =
 
@@ -83,11 +90,11 @@ Your alt text always stays. Settings, history and marks stay too, unless you cho
 
 == Screenshots ==
 
-1. Overview with the queue and the number of images without alt text.
-2. Approval: what is sent, and to whom.
-3. Language and vocabulary settings.
-4. Review list with editable suggestions.
-5. Suggestion on the edit screen of an image.
+1. Dashboard with the coverage of your library and the next step.
+2. Media Library with the alt text column and the filter for missing alt text.
+3. Generate button on the edit screen of an image.
+4. Settings, grouped by topic.
+5. Review list with editable suggestions.
 
 == External services ==
 
@@ -95,7 +102,7 @@ This plugin sends data to the AI provider that an administrator chooses and appr
 
 **What is sent:** a reduced copy of the image without camera and location data, the language, and the business information, instructions and terms from your settings. The title of the image is sent only if you switch this on. Your provider plugin adds your access key.
 
-**When:** when a new image is processed, if you switched on new uploads; during a library run you started; when someone asks for a suggestion; and when you load the list of models. To write a text, the list of models can also be requested, without an image.
+**When:** when a new image is processed, if you switched on new uploads; during a library run you started; when someone asks for a suggestion; when you approve a provider or refresh the list of models, which sends no image. To write a text, the list of models can also be requested, without an image.
 
 **How to stop:** withdraw the approval under Media > Brain Alt Text > Settings.
 

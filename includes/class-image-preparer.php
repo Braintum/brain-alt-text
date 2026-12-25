@@ -16,7 +16,13 @@ defined( 'ABSPATH' ) || exit;
  */
 class Image_Preparer {
 
-	const MIME_TYPES       = array( 'image/jpeg', 'image/png', 'image/webp' );
+	const MIME_TYPES = array( 'image/jpeg', 'image/png', 'image/webp' );
+
+	/**
+	 * Other names that imports and older plugins store for the same formats. The file itself is checked before it is sent.
+	 */
+	const MIME_ALIASES = array( 'image/jpg', 'image/pjpeg', 'image/x-png' );
+
 	const MAX_SOURCE_BYTES = 50 * MB_IN_BYTES;
 	const MAX_PIXELS       = 50000000;
 
@@ -24,6 +30,18 @@ class Image_Preparer {
 	 * Longest side to try, in order, until the result fits the byte limit.
 	 */
 	const SIZES = array( 1024, 768, 512 );
+
+	/**
+	 * Whether a stored MIME type names a supported format.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $mime_type MIME type of the attachment.
+	 * @return bool
+	 */
+	public static function supports( string $mime_type ): bool {
+		return in_array( $mime_type, array( ...self::MIME_TYPES, ...self::MIME_ALIASES ), true );
+	}
 
 	/**
 	 * Prepares an attachment's image.

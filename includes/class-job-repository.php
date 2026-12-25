@@ -121,6 +121,31 @@ class Job_Repository {
 	}
 
 	/**
+	 * Jobs of several attachments.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int[] $attachment_ids Attachment IDs.
+	 * @return array<int, object> Jobs by attachment ID.
+	 */
+	public function find_many( array $attachment_ids ): array {
+		global $wpdb;
+
+		if ( array() === $attachment_ids ) {
+			return array();
+		}
+
+		$placeholders = implode( ', ', array_fill( 0, count( $attachment_ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Only %d placeholders are added, one for each ID.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare( "SELECT * FROM %i WHERE attachment_id IN ( $placeholders )", array_merge( array( Installer::jobs_table() ), $attachment_ids ) )
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
+
+		return array_column( $rows, null, 'attachment_id' );
+	}
+
+	/**
 	 * Gives the next due job to a worker and counts the attempt.
 	 *
 	 * The attempt is counted first, so a crash during a request cannot lead to endless paid retries.

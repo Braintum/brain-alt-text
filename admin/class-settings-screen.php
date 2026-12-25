@@ -68,7 +68,7 @@ class Settings_Screen {
 
 		$this->add_notice( __( 'Settings saved.', 'brain-alt-text' ), 'success' );
 		if ( $had_consent && ! $this->settings->has_consent() ) {
-			$this->add_notice( __( 'Processing is off, because you changed the provider or what is sent. Approve it again below.', 'brain-alt-text' ), 'warning' );
+			$this->add_notice( __( 'Processing is off, because you changed the provider or what is sent. Approve it again here.', 'brain-alt-text' ), 'warning' );
 		}
 		foreach ( $this->adjusted_fields( $input, $saved ) as $label ) {
 			/* translators: %s: Name of a setting. */
@@ -103,16 +103,51 @@ class Settings_Screen {
 
 		if ( ! $agreed ) {
 			$this->add_notice( __( 'Nothing was approved. Tick the box to approve the provider.', 'brain-alt-text' ), 'error' );
-		} elseif ( $titles !== $this->settings->all()['include_title_context'] || ! $this->settings->grant_consent( $provider ) ) {
+		} elseif ( ! isset( $this->catalog->providers()[ $provider ] ) ) {
+			$this->add_notice( __( 'Choose a provider first.', 'brain-alt-text' ), 'error' );
+		} elseif ( $titles !== $this->settings->all()['include_title_context'] ) {
 			// The settings changed in another tab, so the text that was approved no longer applies.
 			$this->add_notice( __( 'The settings changed meanwhile. Read the text again before you approve.', 'brain-alt-text' ), 'error' );
 		} else {
-			$this->settings->update( array( 'enabled' => true ) );
-			/* translators: %s: Provider name. */
-			$this->add_notice( sprintf( __( '%s is approved and processing is on. Nothing is generated until you start it or switch on new uploads.', 'brain-alt-text' ), $this->catalog->name( $provider ) ), 'success' );
-		}
+			// The form names the provider the administrator chose there, so choosing and approving is one step.
+			if ( $provider !== $this->settings->all()['provider_id'] ) {
+				$this->settings->update(
+					array(
+						'provider_id' => $provider,
+						'model_id'    => '',
+					)
+				);
+			}
+			if ( $this->settings->grant_consent( $provider ) ) {
+				$this->settings->update( array( 'enabled' => true ) );
+				$this->finish_approval( $provider );
+			}
+		}//end if
 
 		$this->redirect();
+	}
+
+	/**
+	 * Loads the models of the provider that was just approved and proposes a small one.
+	 *
+	 * @param string $provider Provider ID.
+	 * @return void
+	 */
+	private function finish_approval( string $provider ): void {
+		$name   = $this->catalog->name( $provider );
+		$models = $this->catalog->models( $this->settings );
+		if ( is_wp_error( $models ) ) {
+			/* translators: %s: Provider name. */
+			$this->add_notice( sprintf( __( '%s is approved, but its models could not be loaded. Check the API key under Settings > Connectors, then choose Refresh list.', 'brain-alt-text' ), $name ), 'warning' );
+			return;
+		}
+
+		$small = array_filter( array_keys( $models ), static fn( $id ): bool => Provider_Catalog::is_small( (string) $id ) );
+		if ( '' === $this->settings->all()['model_id'] && $small ) {
+			$this->settings->update( array( 'model_id' => (string) reset( $small ) ) );
+		}
+		/* translators: %s: Provider name. */
+		$this->add_notice( sprintf( __( '%s is connected. Nothing is generated until you start it or switch on new uploads.', 'brain-alt-text' ), $name ), 'success' );
 	}
 
 	/**
@@ -137,204 +172,333 @@ class Settings_Screen {
 	 * @return void
 	 */
 	public function render(): void {
-		$settings  = $this->settings->all();
-		$providers = $this->catalog->providers();
+		$settings = $this->settings->all();
+		$consent  = $this->settings->has_consent();
 
-		$this->render_approval( $settings, $providers );
+		if ( ! $consent ) {
+			$this->render_approval( $settings );
+		}
 		?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="bat-settings">
 			<input type="hidden" name="action" value="<?php echo esc_attr( self::SAVE ); ?>">
-			<?php wp_nonce_field( self::SAVE ); ?>
+			<?php
+			wp_nonce_field( self::SAVE );
 
-			<h2><?php esc_html_e( 'AI provider', 'brain-alt-text' ); ?></h2>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row"><label for="bat-provider"><?php esc_html_e( 'Provider', 'brain-alt-text' ); ?></label></th>
-					<td>
-						<select id="bat-provider" name="settings[provider_id]" aria-describedby="bat-provider-help">
-							<option value=""><?php esc_html_e( 'None', 'brain-alt-text' ); ?></option>
-							<?php foreach ( $providers as $id => $name ) : ?>
-								<option value="<?php echo esc_attr( $id ); ?>" <?php selected( $settings['provider_id'], $id ); ?>><?php echo esc_html( $name ); ?></option>
-							<?php endforeach; ?>
-							<?php if ( '' !== $settings['provider_id'] && ! isset( $providers[ $settings['provider_id'] ] ) ) : ?>
-								<option value="<?php echo esc_attr( $settings['provider_id'] ); ?>" selected>
-									<?php
-									/* translators: %s: Provider ID. */
-									echo esc_html( sprintf( __( '%s (not installed)', 'brain-alt-text' ), $settings['provider_id'] ) );
-									?>
-								</option>
-							<?php endif; ?>
-						</select>
-						<p class="description" id="bat-provider-help"><?php esc_html_e( 'Only this provider is ever used. Another choice needs a new approval.', 'brain-alt-text' ); ?></p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="bat-model"><?php esc_html_e( 'Model', 'brain-alt-text' ); ?></label></th>
-					<td>
-						<input type="text" class="regular-text" id="bat-model" name="settings[model_id]" value="<?php echo esc_attr( $settings['model_id'] ); ?>" list="bat-models" autocomplete="off" aria-describedby="bat-model-help">
-						<datalist id="bat-models"></datalist>
-						<?php if ( $this->settings->can_process() ) : ?>
-							<button type="button" class="button" id="bat-load-models"><?php esc_html_e( 'Load models', 'brain-alt-text' ); ?></button>
-							<span id="bat-models-message" role="status"></span>
-						<?php endif; ?>
-						<p class="description" id="bat-model-help"><?php esc_html_e( 'A small model is usually enough and costs less. Leave empty to use the first model in the list of the provider, which can be a large and expensive one. If a named model is not available, nothing is generated.', 'brain-alt-text' ); ?></p>
-					</td>
-				</tr>
-				<?php
-				if ( $this->settings->has_consent() ) {
-					$this->checkbox( 'enabled', __( 'Processing', 'brain-alt-text' ), __( 'Allow this site to send images to the approved provider', 'brain-alt-text' ) );
-				}
-				?>
-			</table>
+			if ( $consent ) {
+				$this->open_card( 'connection', __( 'AI provider', 'brain-alt-text' ), __( 'The service that looks at your images and writes the text.', 'brain-alt-text' ) );
+				$this->render_connection( $settings );
+				$this->close_card();
+			}
 
-			<h2><?php esc_html_e( 'Automation', 'brain-alt-text' ); ?></h2>
-			<table class="form-table" role="presentation">
-				<?php $this->checkbox( 'auto_uploads', __( 'New uploads', 'brain-alt-text' ), __( 'Generate alt text for new images', 'brain-alt-text' ), __( 'Images are processed in the background shortly after the upload.', 'brain-alt-text' ) ); ?>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Saving', 'brain-alt-text' ); ?></th>
-					<td>
-						<fieldset>
-							<legend class="screen-reader-text"><?php esc_html_e( 'Saving', 'brain-alt-text' ); ?></legend>
-							<label><input type="radio" name="settings[apply_mode]" value="auto_missing" <?php checked( $settings['apply_mode'], 'auto_missing' ); ?>> <?php esc_html_e( 'Save checked text automatically where alt text is missing', 'brain-alt-text' ); ?></label><br>
-							<label><input type="radio" name="settings[apply_mode]" value="review_all" <?php checked( $settings['apply_mode'], 'review_all' ); ?>> <?php esc_html_e( 'Let me review every suggestion', 'brain-alt-text' ); ?></label>
-							<p class="description"><?php esc_html_e( 'Existing alt text is never replaced automatically. AI text can be wrong, so review product images and labels.', 'brain-alt-text' ); ?></p>
-						</fieldset>
-					</td>
-				</tr>
-				<?php $this->checkbox( 'editors_can_generate', __( 'Other users', 'brain-alt-text' ), __( 'Users who can edit an image may ask for a suggestion', 'brain-alt-text' ), __( 'Otherwise only administrators can start paid requests.', 'brain-alt-text' ) ); ?>
-			</table>
+			$this->open_card( 'automation', __( 'Automation', 'brain-alt-text' ), __( 'What happens without a click.', 'brain-alt-text' ) );
+			$this->toggle( 'auto_uploads', __( 'Generate alt text for new uploads', 'brain-alt-text' ), __( 'Runs in the background shortly after the upload.', 'brain-alt-text' ) );
+			$this->choices(
+				'apply_mode',
+				__( 'When background text is ready', 'brain-alt-text' ),
+				array(
+					'auto_missing' => array( __( 'Save it automatically', 'brain-alt-text' ), __( 'Only where alt text is missing. Uncertain texts still wait for your review.', 'brain-alt-text' ) ),
+					'review_all'   => array( __( 'Ask me first', 'brain-alt-text' ), __( 'Every text waits on the Review tab. Best for product images and labels.', 'brain-alt-text' ) ),
+				)
+			);
+			$this->choices(
+				'editors_can_generate',
+				__( 'Who can generate alt text', 'brain-alt-text' ),
+				array(
+					'0' => array( __( 'Administrators only', 'brain-alt-text' ), __( 'Others can still write alt text by hand.', 'brain-alt-text' ) ),
+					'1' => array( __( 'Everyone who can edit the image', 'brain-alt-text' ), __( 'Their requests count toward the limits below and may be billed.', 'brain-alt-text' ) ),
+				)
+			);
+			$this->close_card();
 
-			<h2><?php esc_html_e( 'Language and vocabulary', 'brain-alt-text' ); ?></h2>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row"><label for="bat-language"><?php esc_html_e( 'Language', 'brain-alt-text' ); ?></label></th>
-					<td>
-						<input type="text" id="bat-language" name="settings[output_language]" value="<?php echo esc_attr( $settings['output_language'] ); ?>" placeholder="<?php echo esc_attr( get_locale() ); ?>" list="bat-languages" aria-describedby="bat-language-help">
-						<datalist id="bat-languages">
-							<?php foreach ( array_unique( array_merge( array( 'en_US' ), get_available_languages() ) ) as $locale ) : ?>
-								<option value="<?php echo esc_attr( $locale ); ?>"></option>
-							<?php endforeach; ?>
-						</datalist>
-						<p class="description" id="bat-language-help"><?php esc_html_e( 'A language code such as de_DE. Leave empty to use the site language.', 'brain-alt-text' ); ?></p>
-					</td>
-				</tr>
-				<?php
-				$this->textarea( 'brand_context', __( 'About your business', 'brain-alt-text' ), __( 'Names and products the model should know. Only facts, no advertising.', 'brain-alt-text' ), 4000 );
-				$this->textarea( 'custom_instruction', __( 'Extra instructions', 'brain-alt-text' ), __( 'Added to the fixed rules below. It cannot switch them off.', 'brain-alt-text' ), 4000 );
-				$this->textarea( 'preferred_terms', __( 'Preferred terms', 'brain-alt-text' ), __( 'One per line. Used only when they fit the image.', 'brain-alt-text' ) );
-				$this->textarea( 'prohibited_terms', __( 'Prohibited terms', 'brain-alt-text' ), __( 'One per line. Text with one of these terms is never saved. Case, spaces and punctuation do not matter. Synonyms are not recognized.', 'brain-alt-text' ) );
-				?>
-				<tr>
-					<th scope="row"><label for="bat-matching"><?php esc_html_e( 'Prohibited terms match', 'brain-alt-text' ); ?></label></th>
-					<td>
-						<select id="bat-matching" name="settings[matching_mode]">
-							<option value="<?php echo esc_attr( Vocabulary_Policy::MODE_WORDS ); ?>" <?php selected( $settings['matching_mode'], Vocabulary_Policy::MODE_WORDS ); ?>><?php esc_html_e( 'Whole words and phrases', 'brain-alt-text' ); ?></option>
-							<option value="<?php echo esc_attr( Vocabulary_Policy::MODE_SUBSTRING ); ?>" <?php selected( $settings['matching_mode'], Vocabulary_Policy::MODE_SUBSTRING ); ?>><?php esc_html_e( 'Also inside longer words', 'brain-alt-text' ); ?></option>
-						</select>
-					</td>
-				</tr>
-				<?php
-				$this->number( 'target_length', __( 'Target length', 'brain-alt-text' ), __( 'Characters the model should aim for.', 'brain-alt-text' ) );
-				$this->number( 'max_length', __( 'Maximum length', 'brain-alt-text' ), __( 'Longer text goes to review.', 'brain-alt-text' ) );
-				$this->checkbox( 'include_title_context', __( 'Image titles', 'brain-alt-text' ), __( 'Also send the title of the image', 'brain-alt-text' ), __( 'Sends more data, so it needs a new approval.', 'brain-alt-text' ) );
-				?>
-			</table>
+			$this->open_card( 'text', __( 'Language and length', 'brain-alt-text' ), __( 'How the text is written.', 'brain-alt-text' ) );
+			$this->select( 'output_language', __( 'Language', 'brain-alt-text' ), $this->languages( $settings['output_language'] ) );
+			echo '<div class="bat-row">';
+			$this->number( 'target_length', __( 'Target length', 'brain-alt-text' ), __( 'About 125 characters suit most screen readers.', 'brain-alt-text' ), __( 'characters', 'brain-alt-text' ) );
+			$this->number( 'max_length', __( 'Maximum length', 'brain-alt-text' ), __( 'Longer text goes to review.', 'brain-alt-text' ), __( 'characters', 'brain-alt-text' ) );
+			echo '</div>';
+			$this->close_card();
+
+			$this->open_card( 'vocabulary', __( 'Brand and vocabulary', 'brain-alt-text' ), __( 'Help the AI use your names and words, and avoid others.', 'brain-alt-text' ) );
+			$this->textarea( 'brand_context', __( 'About your business', 'brain-alt-text' ), __( 'Names and products the AI should know. Only facts, no advertising.', 'brain-alt-text' ), 4000, __( 'Example: We sell loose-leaf tea under the Meadow Cup brand.', 'brain-alt-text' ) );
+			echo '<div class="bat-row">';
+			$this->textarea( 'preferred_terms', __( 'Words to prefer', 'brain-alt-text' ), __( 'One per line. Used only when they fit the image.', 'brain-alt-text' ) );
+			$this->textarea( 'prohibited_terms', __( 'Words to avoid', 'brain-alt-text' ), __( 'One per line. Text with one of them is never saved.', 'brain-alt-text' ) );
+			echo '</div>';
+			$this->select(
+				'matching_mode',
+				__( 'Find words to avoid', 'brain-alt-text' ),
+				array(
+					'' => array(
+						Vocabulary_Policy::MODE_WORDS     => __( 'As whole words and phrases', 'brain-alt-text' ),
+						Vocabulary_Policy::MODE_SUBSTRING => __( 'Also inside longer words', 'brain-alt-text' ),
+					),
+				),
+				__( 'Upper and lower case, spaces and punctuation do not matter. Synonyms are not recognized.', 'brain-alt-text' )
+			);
+			$this->textarea( 'custom_instruction', __( 'Extra instructions', 'brain-alt-text' ), __( 'Added to the built-in rules. They cannot switch those off.', 'brain-alt-text' ), 4000 );
+			$this->close_card();
+
+			$this->open_card( 'limits', __( 'Limits', 'brain-alt-text' ), __( 'Protection against unexpected cost. Set a spending limit with your provider as well.', 'brain-alt-text' ) );
+			echo '<div class="bat-row">';
+			$this->number( 'max_requests_day', __( 'Requests per day', 'brain-alt-text' ), __( 'Also counts failed ones. A day starts at midnight UTC.', 'brain-alt-text' ), __( 'requests', 'brain-alt-text' ) );
+			$this->number( 'max_requests_minute', __( 'Requests per minute', 'brain-alt-text' ), __( 'Lower it if your provider reports too many requests.', 'brain-alt-text' ), __( 'requests', 'brain-alt-text' ) );
+			echo '</div>';
+			$this->number( 'max_images_run', __( 'Images per bulk run', 'brain-alt-text' ), __( 'You can continue with the rest afterwards.', 'brain-alt-text' ), __( 'images', 'brain-alt-text' ) );
+			$this->close_card();
+
+			$this->open_card( 'advanced', __( 'Advanced', 'brain-alt-text' ), __( 'The defaults fit most sites.', 'brain-alt-text' ) );
+			list( , $min, $max ) = Settings::INTEGERS['max_input_bytes'];
+			?>
 			<details>
-				<summary><?php esc_html_e( 'Show the full instructions sent with each image', 'brain-alt-text' ); ?></summary>
-				<pre class="brain-alt-text-prompt"><?php echo esc_html( ( new Prompt_Builder() )->system_instruction( $settings ) . "\n\n" . ( new Prompt_Builder() )->request_text( $settings, Vocabulary_Policy::from_settings( $settings ) ) ); ?></pre>
+				<summary><?php esc_html_e( 'Show advanced settings', 'brain-alt-text' ); ?></summary>
+				<div class="bat-fields">
+					<?php
+					echo '<div class="bat-row">';
+					$this->number( 'max_attempts', __( 'Attempts per image', 'brain-alt-text' ), __( 'After temporary errors. Each attempt may be billed.', 'brain-alt-text' ), __( 'attempts', 'brain-alt-text' ) );
+					$this->number_field( 'max_input_kb', __( 'Largest image copy', 'brain-alt-text' ), intdiv( $settings['max_input_bytes'], KB_IN_BYTES ), intdiv( $min, KB_IN_BYTES ), intdiv( $max, KB_IN_BYTES ), __( 'Limits the reduced copy that is sent, not your uploads.', 'brain-alt-text' ), 'KB' );
+					echo '</div>';
+					$this->toggle( 'include_title_context', __( 'Also send the title of the image', 'brain-alt-text' ), __( 'Sends more data, so you have to approve the provider again.', 'brain-alt-text' ) );
+					$this->toggle( 'preserve_data_on_uninstall', __( 'Keep plugin data when the plugin is deleted', 'brain-alt-text' ), __( 'Settings, history and marks. Alt text always stays in the Media Library.', 'brain-alt-text' ) );
+					?>
+					<div class="bat-field">
+						<p class="bat-label"><?php esc_html_e( 'Instructions sent with each image', 'brain-alt-text' ); ?></p>
+						<pre class="bat-prompt" tabindex="0"><?php echo esc_html( ( new Prompt_Builder() )->system_instruction( $settings ) . "\n\n" . ( new Prompt_Builder() )->request_text( $settings, Vocabulary_Policy::from_settings( $settings ) ) ); ?></pre>
+					</div>
+				</div>
 			</details>
+			<?php $this->close_card(); ?>
 
-			<h2><?php esc_html_e( 'Limits', 'brain-alt-text' ); ?></h2>
-			<table class="form-table" role="presentation">
-				<?php
-				$this->number( 'max_requests_day', __( 'Requests per day', 'brain-alt-text' ), __( 'Counts every request, also failed ones. Days start at midnight UTC. This is not a spending limit; set that with your provider.', 'brain-alt-text' ) );
-				$this->number( 'max_requests_minute', __( 'Requests per minute', 'brain-alt-text' ) );
-				$this->number( 'max_images_run', __( 'Images per library run', 'brain-alt-text' ), __( 'You can continue with the rest afterwards.', 'brain-alt-text' ) );
-				$this->number( 'max_attempts', __( 'Attempts per image', 'brain-alt-text' ), __( 'Used after temporary errors. Each attempt may be billed.', 'brain-alt-text' ) );
-				list( , $min, $max ) = Settings::INTEGERS['max_input_bytes'];
-				$this->number_field( 'max_input_kb', __( 'Largest image copy (KB)', 'brain-alt-text' ), intdiv( $settings['max_input_bytes'], KB_IN_BYTES ), intdiv( $min, KB_IN_BYTES ), intdiv( $max, KB_IN_BYTES ), __( 'Limits the reduced copy that is sent, not your uploads.', 'brain-alt-text' ) );
-				?>
-			</table>
-
-			<h2><?php esc_html_e( 'Uninstall', 'brain-alt-text' ); ?></h2>
-			<table class="form-table" role="presentation">
-				<?php $this->checkbox( 'preserve_data_on_uninstall', __( 'Plugin data', 'brain-alt-text' ), __( 'Keep settings, history and marks when the plugin is deleted', 'brain-alt-text' ), __( 'Alt text always stays in the Media Library.', 'brain-alt-text' ) ); ?>
-			</table>
-			<?php submit_button(); ?>
+			<div class="bat-save">
+				<?php submit_button( __( 'Save settings', 'brain-alt-text' ), 'primary', 'submit', false, array( 'id' => 'bat-save' ) ); ?>
+				<span data-part="unsaved" role="status"></span>
+			</div>
 		</form>
 		<?php
+		if ( $consent ) {
+			$this->open_form( self::REVOKE, 'bat-revoke' );
+			echo '</form>';
+		}
 	}
 
 	/**
-	 * Prints the approval section.
+	 * Prints the fields of an approved provider.
 	 *
-	 * @param array<string, mixed>  $settings  Settings.
-	 * @param array<string, string> $providers Providers.
+	 * @param array<string, mixed> $settings Settings.
 	 * @return void
 	 */
-	private function render_approval( array $settings, array $providers ): void {
+	private function render_connection( array $settings ): void {
 		$id   = $settings['provider_id'];
-		$name = $providers[ $id ] ?? $id;
-
-		echo '<h2>' . esc_html__( 'Approval', 'brain-alt-text' ) . '</h2>';
-		if ( array() === $providers ) {
-			echo '<p>' . esc_html__( 'No AI provider is installed. Install and connect one first.', 'brain-alt-text' ) . '</p>';
-			$this->connectors_link();
-			return;
-		}
-		if ( '' === $id ) {
-			echo '<p>' . esc_html__( 'Choose a provider below and save. You can then read what is sent and approve it. Nothing is sent before that.', 'brain-alt-text' ) . '</p>';
-			$this->connectors_link();
-			return;
-		}
-		if ( $this->settings->has_consent() ) {
-			/* translators: 1: Provider name, 2: Date. */
-			echo '<p>' . esc_html( sprintf( __( '%1$s was approved on %2$s.', 'brain-alt-text' ), $name, wp_date( get_option( 'date_format' ), $settings['consent_at'] ) ) ) . '</p>';
-			$this->open_form( self::REVOKE );
-			submit_button( __( 'Withdraw approval', 'brain-alt-text' ), 'secondary', 'submit', false );
-			echo '</form>';
-			return;
-		}
-
-		$this->open_form( self::APPROVE );
+		$name = $this->catalog->name( $id );
 		?>
-			<input type="hidden" name="provider" value="<?php echo esc_attr( $id ); ?>">
-			<input type="hidden" name="titles" value="<?php echo $settings['include_title_context'] ? '1' : '0'; ?>">
-			<p>
-				<?php
-				/* translators: %s: Provider name. */
-				echo esc_html( sprintf( __( 'To suggest alt text, this site sends the following to %s for each image:', 'brain-alt-text' ), $name ) );
-				?>
-			</p>
-			<ul class="ul-disc">
-				<li><?php esc_html_e( 'a reduced copy of the image, without camera and location data', 'brain-alt-text' ); ?></li>
-				<li><?php esc_html_e( 'the language, business information, instructions and terms from this page', 'brain-alt-text' ); ?></li>
-				<?php if ( $settings['include_title_context'] ) : ?>
-					<li><?php esc_html_e( 'the title of the image', 'brain-alt-text' ); ?></li>
-				<?php endif; ?>
-			</ul>
-			<p><?php esc_html_e( 'Images can show people or confidential content. The provider decides how long it keeps the data and may bill every request, also failed ones. Check its terms before you approve. The approval is valid for this site only, and you can withdraw it at any time.', 'brain-alt-text' ); ?></p>
-			<p><label><input type="checkbox" name="agree" value="1" required>
-				<?php
-				/* translators: %s: Provider name. */
-				echo esc_html( sprintf( __( 'I approve sending this data to %s.', 'brain-alt-text' ), $name ) );
-				?>
-			</label></p>
+		<div class="bat-connected">
+			<div>
+				<strong><?php echo esc_html( $name ); ?></strong> <span class="bat-badge is-good"><?php esc_html_e( 'Approved', 'brain-alt-text' ); ?></span>
+				<p class="description">
+					<?php
+					/* translators: %s: Date. */
+					echo esc_html( sprintf( __( 'Since %s. To use another provider, withdraw the approval first.', 'brain-alt-text' ), wp_date( get_option( 'date_format' ), $settings['consent_at'] ) ) );
+					?>
+				</p>
+			</div>
+			<button type="submit" form="bat-revoke" class="button" data-confirm="<?php esc_attr_e( 'Withdraw the approval? Generation stops at once. Your other settings stay.', 'brain-alt-text' ); ?>"><?php esc_html_e( 'Withdraw approval', 'brain-alt-text' ); ?></button>
+		</div>
 		<?php
-		submit_button( __( 'Approve and switch on', 'brain-alt-text' ), 'primary', 'submit', false );
-		echo '</form>';
+		$this->toggle( 'enabled', __( 'Allow sending images to this provider', 'brain-alt-text' ), __( 'Switch off to stop all generation without losing the approval.', 'brain-alt-text' ) );
+		$this->select( 'model_id', __( 'Model', 'brain-alt-text' ), $this->models( $id, $settings['model_id'] ), __( 'A small model is usually enough for alt text and costs less.', 'brain-alt-text' ) );
+		if ( $this->settings->can_process() ) {
+			printf( '<p class="bat-below"><button type="button" class="button-link" id="bat-load-models">%s</button> <span id="bat-models-message" role="status"></span></p>', esc_html__( 'Refresh list', 'brain-alt-text' ) );
+		}
 		$this->connectors_link();
+	}
+
+	/**
+	 * Options for the model field, small models first. Uses the list that was loaded last.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $provider Provider ID.
+	 * @param string $current  Chosen model.
+	 * @return array<string, array<string, string>> Options by group.
+	 */
+	public function models( string $provider, string $current ): array {
+		$known  = $this->catalog->known_models( $provider );
+		$groups = array(
+			''                                     => array( '' => __( 'Automatic: first model of the provider, which can be expensive', 'brain-alt-text' ) ),
+			__( 'Small models', 'brain-alt-text' ) => array(),
+			__( 'Other models', 'brain-alt-text' ) => array(),
+		);
+		if ( '' !== $current && ! isset( $known[ $current ] ) ) {
+			/* translators: %s: Model ID. */
+			$groups[''][ $current ] = array() === $known ? $current : sprintf( __( '%s (not in the list)', 'brain-alt-text' ), $current );
+		}
+		foreach ( $known as $id => $name ) {
+			$groups[ Provider_Catalog::is_small( (string) $id ) ? __( 'Small models', 'brain-alt-text' ) : __( 'Other models', 'brain-alt-text' ) ][ $id ] = $name;
+		}
+
+		return array_filter( $groups );
+	}
+
+	/**
+	 * Options for the language field.
+	 *
+	 * @param string $current Chosen language.
+	 * @return array<string, array<string, string>> Options by group.
+	 */
+	private function languages( string $current ): array {
+		// Languages name themselves, so this list is not translated. WordPress would have to ask WordPress.org for its own list.
+		$names = array(
+			'ar'    => 'العربية',
+			'bg_BG' => 'Български',
+			'bn_BD' => 'বাংলা',
+			'cs_CZ' => 'Čeština',
+			'da_DK' => 'Dansk',
+			'de_DE' => 'Deutsch',
+			'el'    => 'Ελληνικά',
+			'en_GB' => 'English (UK)',
+			'en_US' => 'English (US)',
+			'es_ES' => 'Español',
+			'es_MX' => 'Español (México)',
+			'et'    => 'Eesti',
+			'fa_IR' => 'فارسی',
+			'fi'    => 'Suomi',
+			'fr_FR' => 'Français',
+			'fr_CA' => 'Français (Canada)',
+			'he_IL' => 'עברית',
+			'hi_IN' => 'हिन्दी',
+			'hr'    => 'Hrvatski',
+			'hu_HU' => 'Magyar',
+			'id_ID' => 'Bahasa Indonesia',
+			'it_IT' => 'Italiano',
+			'ja'    => '日本語',
+			'ko_KR' => '한국어',
+			'lt_LT' => 'Lietuvių',
+			'lv'    => 'Latviešu',
+			'nb_NO' => 'Norsk bokmål',
+			'nl_NL' => 'Nederlands',
+			'pl_PL' => 'Polski',
+			'pt_BR' => 'Português (Brasil)',
+			'pt_PT' => 'Português',
+			'ro_RO' => 'Română',
+			'ru_RU' => 'Русский',
+			'sk_SK' => 'Slovenčina',
+			'sl_SI' => 'Slovenščina',
+			'sr_RS' => 'Српски',
+			'sv_SE' => 'Svenska',
+			'th'    => 'ไทย',
+			'tr_TR' => 'Türkçe',
+			'uk'    => 'Українська',
+			'ur'    => 'اردو',
+			'vi'    => 'Tiếng Việt',
+			'zh_CN' => '简体中文',
+			'zh_TW' => '繁體中文',
+		);
+		foreach ( array( ...get_available_languages(), $current ) as $locale ) {
+			if ( '' !== $locale && ! isset( $names[ $locale ] ) ) {
+				$names[ $locale ] = class_exists( \Locale::class ) ? (string) \Locale::getDisplayName( $locale, $locale ) : $locale;
+			}
+		}
+		$site = get_locale();
+
+		return array(
+			/* translators: %s: Language name. */
+			''                                        => array( '' => sprintf( __( 'Same as this site: %s', 'brain-alt-text' ), $names[ $site ] ?? $site ) ),
+			__( 'Other languages', 'brain-alt-text' ) => $names,
+		);
+	}
+
+	/**
+	 * Prints the card in which a provider is chosen and approved.
+	 *
+	 * @param array<string, mixed> $settings Settings.
+	 * @return void
+	 */
+	private function render_approval( array $settings ): void {
+		$providers = $this->catalog->providers();
+		$this->open_card( 'connection', __( 'Connect an AI provider', 'brain-alt-text' ), __( 'Nothing is sent before you approve it here.', 'brain-alt-text' ) );
+		if ( array() === $providers ) {
+			echo '<p>' . esc_html__( 'No AI provider is installed. Install one and enter your API key first, then come back.', 'brain-alt-text' ) . '</p>';
+			printf( '<p><a class="button button-primary" href="%s">%s</a></p>', esc_url( admin_url( 'options-connectors.php' ) ), esc_html__( 'Open Connectors', 'brain-alt-text' ) );
+			$this->close_card();
+			return;
+		}
+
+		$selected = isset( $providers[ $settings['provider_id'] ] ) ? $settings['provider_id'] : (string) array_key_first( $providers );
+		$this->open_form( self::APPROVE, 'bat-approve' );
+		?>
+			<input type="hidden" name="titles" value="<?php echo $settings['include_title_context'] ? '1' : '0'; ?>">
+			<div class="bat-field">
+				<label class="bat-label" for="bat-provider"><?php esc_html_e( 'Provider', 'brain-alt-text' ); ?></label>
+				<select id="bat-provider" name="provider">
+					<?php foreach ( $providers as $id => $name ) : ?>
+						<option value="<?php echo esc_attr( $id ); ?>" <?php selected( $selected, (string) $id ); ?>><?php echo esc_html( $name ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<?php $this->connectors_link(); ?>
+			</div>
+			<div class="bat-disclosure">
+				<h3><?php esc_html_e( 'What the provider receives for each image', 'brain-alt-text' ); ?></h3>
+				<ul class="ul-disc">
+					<li><?php esc_html_e( 'a reduced copy of the image, without camera and location data', 'brain-alt-text' ); ?></li>
+					<li><?php esc_html_e( 'the language, business information, instructions and terms from this page', 'brain-alt-text' ); ?></li>
+					<?php if ( $settings['include_title_context'] ) : ?>
+						<li><?php esc_html_e( 'the title of the image', 'brain-alt-text' ); ?></li>
+					<?php endif; ?>
+				</ul>
+				<p><?php esc_html_e( 'Images can show people or confidential content. The provider decides how long it keeps the data and may bill every request, also failed ones. Check its terms before you approve. The approval is valid for this site only, and you can withdraw it at any time.', 'brain-alt-text' ); ?></p>
+				<p><label><input type="checkbox" name="agree" value="1" required>
+					<?php
+					printf(
+						/* translators: %s: Provider name. */
+						esc_html__( 'I approve sending this data to %s.', 'brain-alt-text' ),
+						'<strong data-part="provider-name">' . esc_html( $providers[ $selected ] ) . '</strong>'
+					);
+					?>
+				</label></p>
+			</div>
+		<?php
+		echo '<p>';
+		submit_button( __( 'Approve and connect', 'brain-alt-text' ), 'primary', 'submit', false, array( 'id' => 'bat-approve-submit' ) );
+		echo '</p></form>';
+		$this->close_card();
+	}
+
+	/**
+	 * Opens a card: title and purpose on one side, fields on the other.
+	 *
+	 * @param string $id    Anchor.
+	 * @param string $title Title.
+	 * @param string $text  Purpose.
+	 * @return void
+	 */
+	private function open_card( string $id, string $title, string $text ): void {
+		printf(
+			'<section class="bat-card bat-setting" id="bat-%1$s" aria-labelledby="bat-%1$s-title"><div class="bat-setting-head"><h2 id="bat-%1$s-title">%2$s</h2><p>%3$s</p></div><div class="bat-fields">',
+			esc_attr( $id ),
+			esc_html( $title ),
+			esc_html( $text )
+		);
+	}
+
+	/**
+	 * Closes a card.
+	 *
+	 * @return void
+	 */
+	private function close_card(): void {
+		echo '</div></section>';
 	}
 
 	/**
 	 * Opens a small form with nonce.
 	 *
 	 * @param string $action Action.
+	 * @param string $id     Element ID.
 	 * @return void
 	 */
-	private function open_form( string $action ): void {
-		printf( '<form method="post" action="%s"><input type="hidden" name="action" value="%s">', esc_url( admin_url( 'admin-post.php' ) ), esc_attr( $action ) );
-		wp_nonce_field( $action );
+	private function open_form( string $action, string $id ): void {
+		printf( '<form method="post" action="%s" id="%s"><input type="hidden" name="action" value="%s">', esc_url( admin_url( 'admin-post.php' ) ), esc_attr( $id ), esc_attr( $action ) );
+		// Without the ID WordPress gives to nonce fields, because the page has several.
+		printf( '<input type="hidden" name="_wpnonce" value="%s">', esc_attr( wp_create_nonce( $action ) ) );
 	}
 
 	/**
@@ -343,23 +507,21 @@ class Settings_Screen {
 	 * @return void
 	 */
 	private function connectors_link(): void {
-		printf( '<p><a href="%s">%s</a></p>', esc_url( admin_url( 'options-connectors.php' ) ), esc_html__( 'Manage providers under Settings > Connectors', 'brain-alt-text' ) );
+		printf( '<p class="description"><a href="%s">%s</a></p>', esc_url( admin_url( 'options-connectors.php' ) ), esc_html__( 'Manage API keys under Settings > Connectors', 'brain-alt-text' ) );
 	}
 
 	/**
-	 * Prints a checkbox row.
+	 * Prints a switch.
 	 *
-	 * @param string $key     Setting.
-	 * @param string $heading Row heading.
-	 * @param string $label   Label.
-	 * @param string $help    Help text.
+	 * @param string $key   Setting.
+	 * @param string $label Label.
+	 * @param string $help  Help text.
 	 * @return void
 	 */
-	private function checkbox( string $key, string $heading, string $label, string $help = '' ): void {
+	private function toggle( string $key, string $label, string $help ): void {
 		// The hidden field submits "off", because browsers leave out unchecked boxes.
 		printf(
-			'<tr><th scope="row">%1$s</th><td><input type="hidden" name="settings[%2$s]" value="0"><label><input type="checkbox" name="settings[%2$s]" value="1" %3$s aria-describedby="bat-%2$s-help"> %4$s</label><p class="description" id="bat-%2$s-help">%5$s</p></td></tr>',
-			esc_html( $heading ),
+			'<div class="bat-field bat-toggle"><input type="hidden" name="settings[%1$s]" value="0"><input type="checkbox" role="switch" id="bat-%1$s" name="settings[%1$s]" value="1" %2$s aria-describedby="bat-%1$s-help"><div><label class="bat-label" for="bat-%1$s">%3$s</label><p class="description" id="bat-%1$s-help">%4$s</p></div></div>',
 			esc_attr( $key ),
 			checked( $this->settings->all()[ $key ], true, false ),
 			esc_html( $label ),
@@ -368,20 +530,68 @@ class Settings_Screen {
 	}
 
 	/**
-	 * Prints a number row for an integer setting.
+	 * Prints a small set of choices with an explanation for each.
+	 *
+	 * @param string                                   $key     Setting.
+	 * @param string                                   $legend  Question.
+	 * @param array<int|string, array{string, string}> $choices Label and explanation by value.
+	 * @return void
+	 */
+	private function choices( string $key, string $legend, array $choices ): void {
+		$current = $this->settings->all()[ $key ];
+		$current = is_bool( $current ) ? (string) (int) $current : $current;
+		echo '<fieldset class="bat-field"><legend class="bat-label">' . esc_html( $legend ) . '</legend><div class="bat-choices">';
+		foreach ( $choices as $value => list( $label, $help ) ) {
+			printf(
+				'<label><input type="radio" name="settings[%1$s]" value="%2$s" %3$s><span><strong>%4$s</strong><span class="description">%5$s</span></span></label>',
+				esc_attr( $key ),
+				esc_attr( (string) $value ),
+				checked( $current, (string) $value, false ),
+				esc_html( $label ),
+				esc_html( $help )
+			);
+		}
+		echo '</div></fieldset>';
+	}
+
+	/**
+	 * Prints a dropdown.
+	 *
+	 * @param string                               $key    Setting.
+	 * @param string                               $label  Label.
+	 * @param array<string, array<string, string>> $groups Options by group. An empty name means no group.
+	 * @param string                               $help   Help text.
+	 * @return void
+	 */
+	private function select( string $key, string $label, array $groups, string $help = '' ): void {
+		$current = $this->settings->all()[ $key ];
+		printf( '<div class="bat-field"><label class="bat-label" for="bat-%1$s">%2$s</label><select id="bat-%1$s" name="settings[%1$s]" aria-describedby="bat-%1$s-help">', esc_attr( $key ), esc_html( $label ) );
+		foreach ( $groups as $group => $options ) {
+			echo '' === $group ? '' : '<optgroup label="' . esc_attr( $group ) . '">';
+			foreach ( $options as $value => $name ) {
+				printf( '<option value="%s" %s>%s</option>', esc_attr( (string) $value ), selected( $current, (string) $value, false ), esc_html( $name ) );
+			}
+			echo '' === $group ? '' : '</optgroup>';
+		}
+		printf( '</select><p class="description" id="bat-%s-help">%s</p></div>', esc_attr( $key ), esc_html( $help ) );
+	}
+
+	/**
+	 * Prints a number field for an integer setting.
 	 *
 	 * @param string $key   Setting.
 	 * @param string $label Label.
 	 * @param string $help  Help text.
+	 * @param string $unit  Unit.
 	 * @return void
 	 */
-	private function number( string $key, string $label, string $help = '' ): void {
+	private function number( string $key, string $label, string $help, string $unit ): void {
 		list( , $min, $max ) = Settings::INTEGERS[ $key ];
-		$this->number_field( $key, $label, $this->settings->all()[ $key ], $min, $max, $help );
+		$this->number_field( $key, $label, $this->settings->all()[ $key ], $min, $max, $help, $unit );
 	}
 
 	/**
-	 * Prints a number row.
+	 * Prints a number field.
 	 *
 	 * @param string $key   Field name.
 	 * @param string $label Label.
@@ -389,38 +599,42 @@ class Settings_Screen {
 	 * @param int    $min   Minimum.
 	 * @param int    $max   Maximum.
 	 * @param string $help  Help text.
+	 * @param string $unit  Unit.
 	 * @return void
 	 */
-	private function number_field( string $key, string $label, int $value, int $min, int $max, string $help = '' ): void {
+	private function number_field( string $key, string $label, int $value, int $min, int $max, string $help, string $unit ): void {
 		printf(
-			'<tr><th scope="row"><label for="bat-%1$s">%2$s</label></th><td><input type="number" class="small-text" id="bat-%1$s" name="settings[%1$s]" value="%3$d" min="%4$d" max="%5$d" aria-describedby="bat-%1$s-help"><p class="description" id="bat-%1$s-help">%6$s</p></td></tr>',
+			'<div class="bat-field"><label class="bat-label" for="bat-%1$s">%2$s</label><span class="bat-number"><input type="number" id="bat-%1$s" name="settings[%1$s]" value="%3$d" min="%4$d" max="%5$d" aria-describedby="bat-%1$s-help"> %7$s</span><p class="description" id="bat-%1$s-help">%6$s</p></div>',
 			esc_attr( $key ),
 			esc_html( $label ),
 			(int) $value,
 			(int) $min,
 			(int) $max,
-			esc_html( $help )
+			esc_html( $help ),
+			esc_html( $unit )
 		);
 	}
 
 	/**
-	 * Prints a multiline row.
+	 * Prints a multiline field.
 	 *
-	 * @param string $key    Setting.
-	 * @param string $label  Label.
-	 * @param string $help   Help text.
-	 * @param int    $length Longest text, or 0.
+	 * @param string $key         Setting.
+	 * @param string $label       Label.
+	 * @param string $help        Help text.
+	 * @param int    $length      Longest text, or 0.
+	 * @param string $placeholder Example.
 	 * @return void
 	 */
-	private function textarea( string $key, string $label, string $help, int $length = 0 ): void {
+	private function textarea( string $key, string $label, string $help, int $length = 0, string $placeholder = '' ): void {
 		$value = $this->settings->all()[ $key ];
 		printf(
-			'<tr><th scope="row"><label for="bat-%1$s">%2$s</label></th><td><textarea class="large-text" rows="4" id="bat-%1$s" name="settings[%1$s]" aria-describedby="bat-%1$s-help"%3$s>%4$s</textarea><p class="description" id="bat-%1$s-help">%5$s</p></td></tr>',
+			'<div class="bat-field"><label class="bat-label" for="bat-%1$s">%2$s</label><textarea rows="4" id="bat-%1$s" name="settings[%1$s]" placeholder="%6$s" aria-describedby="bat-%1$s-help"%3$s>%4$s</textarea><p class="description" id="bat-%1$s-help">%5$s</p></div>',
 			esc_attr( $key ),
 			esc_html( $label ),
 			$length > 0 ? ' maxlength="' . (int) $length . '"' : '',
 			esc_textarea( is_array( $value ) ? implode( "\n", $value ) : $value ),
-			esc_html( $help )
+			esc_html( $help ),
+			esc_attr( $placeholder )
 		);
 	}
 
@@ -439,9 +653,9 @@ class Settings_Screen {
 			'max_length'          => __( 'Maximum length', 'brain-alt-text' ),
 			'max_requests_day'    => __( 'Requests per day', 'brain-alt-text' ),
 			'max_requests_minute' => __( 'Requests per minute', 'brain-alt-text' ),
-			'max_images_run'      => __( 'Images per library run', 'brain-alt-text' ),
+			'max_images_run'      => __( 'Images per bulk run', 'brain-alt-text' ),
 			'max_attempts'        => __( 'Attempts per image', 'brain-alt-text' ),
-			'max_input_bytes'     => __( 'Largest image copy (KB)', 'brain-alt-text' ),
+			'max_input_bytes'     => __( 'Largest image copy', 'brain-alt-text' ),
 		);
 
 		return array_filter(

@@ -9,13 +9,14 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 | 1. Repo, tooling, AI Client verification | done | See `ai-client-notes.md`. Live: OpenAI only, one image. Further live calls need the owner's approval. |
 | 2. Image preparation, prompt, vocabulary, output policy, gateway, tests | done | `Generation_Service::suggest()` runs the whole pipeline and saves nothing. |
 | 3. Alt text protection on save, upload hook, job table, rate limits, cron worker | done | Uploads are queued and processed once a site has consent, `enabled` and `auto_uploads`. |
-| 4. Library scan, queue controls, settings and review screens, REST | done | Media > Brain Alt Text with the tabs Overview, Images and Settings, and a box on the attachment screen. |
+| 4. Library scan, queue controls, settings and review screens, REST | done, redesigned in milestone 7 | Media > Brain Alt Text with the tabs Dashboard, Review and Settings. |
 | 5. Security, concurrency, multisite and performance tests | done | See "Checks of milestone 5". |
 | 6. Plugin Check, readme, privacy text, clean install, release ZIP | done, except the points for the owner | Version 1.0.0, not tagged or submitted. See "Checks of milestone 6" and `release.md`. |
+| 7. Redesign of all screens after feedback from the owner | done | See "Milestone 7". |
 
 ## Test runs
 
-2026-12-25, milestone 6: 174 tests. Multisite `OK (174 tests, 1018 assertions)`; single sites 978 assertions, with the 5 multisite tests skipped. No failures on:
+2026-12-25, milestone 7: 184 tests. Multisite `OK (184 tests, 1082 assertions)`; single sites 1042 assertions, with the 5 multisite tests skipped. No failures on:
 
 | WordPress | PHP |
 | --- | --- |
@@ -26,6 +27,20 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 | 7.1.2, multisite | 8.5.11 |
 
 All providers in the tests are fakes registered in the real core registry. `ConcurrencyTest` uses six real processes. Lint is clean and Plugin Check reports no errors on the built package. Uninstall was checked with a manual script: data is kept by default, and alt text is kept always. The screens were clicked through in headless Chrome on a disposable WordPress 7.2 site with fake providers: approval, model list, library run, pause, cancel, one test image, review, marks and the attachment screen, without JavaScript or PHP errors. This walkthrough is not an automated test in the repository. The multisite run adds `MultisiteTest`. The CI workflow has not run on GitHub.
+
+## Milestone 7: redesign
+
+The owner found the first screens hard to use and saw no way to generate alt text on the image edit page. The cause of the second point was a bug: 670 of 693 images on that site are stored as `image/jpg`, not `image/jpeg`. The plugin treated them as unsupported and showed nothing.
+
+- `image/jpg`, `image/pjpeg` and `image/x-png` are now supported. The real type of the file is still checked before sending.
+- One control for one image in the Media Library list, the media popup and the edit screen.
+- Media Library: column, filter and bulk action.
+- Dashboard with setup steps, coverage, one main action, progress with a time estimate, and a guide.
+- Settings in cards by topic. Provider, model and language are dropdowns. Choosing and approving a provider is one step.
+- Approving a provider now loads its model list and proposes a small model. This sends no image.
+- People can write alt text in the list, also without a provider.
+
+Checked on disposable WordPress 7.2 sites in headless Chrome, with fake providers and with the official OpenAI plugin and intercepted answers: setup, approval, model list, settings, column, filter, bulk action, edit screen, popup, review, whole library run with pause and resume, and phone width. No JavaScript errors. With 100,000 images, counting the coverage takes about 0.85 s and a filtered list 0.4 to 0.9 s. Slow counts are reused for 30 seconds.
 
 ## Checks of milestone 5
 
@@ -75,7 +90,7 @@ Found and fixed:
 - A suggestion for one image is a normal queue row in review, so it survives a reload. If it fails, the earlier row is restored.
 - Rejected suggestions are kept forever, like manually cleared images. Canceled images can be queued again by a new library run.
 - Approved text must pass the same rules as generated text. Other text can still be entered in the normal alt text field.
-- On the attachment screen a suggestion is copied into the alt text field of WordPress and saved with Update.
+- On the attachment screen a suggestion goes into the alt text field of WordPress and is saved with Update. Undo brings the old text back.
 - There is no `GET /jobs` route. The image list is printed by the server.
 - Pause stops all background work of the site, including uploads. Uploads are still queued.
 
@@ -88,6 +103,8 @@ Found and fixed:
 - Core has no unique key on post meta. A plugin that writes alt text directly to the database in the instant after the save check can still create a second row.
 
 - Developer hooks (section 7) and WP-CLI commands (P1) are not in 1.0.0.
+- The filter and the bulk action exist only in the list view of the Media Library, not in the grid view.
+- The Image block in the editor has no button of its own. The media popup that opens from it has one.
 - No screen reader was used to check the screens.
 - Imagick is not installed on the development machine. Metadata removal is tested with a simulated editor that keeps all metadata.
 - Without the `intl` extension, non-ASCII text cannot be checked reliably against the deny list, so it goes to review.

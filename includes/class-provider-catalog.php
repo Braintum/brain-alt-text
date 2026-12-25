@@ -24,6 +24,11 @@ defined( 'ABSPATH' ) || exit;
 class Provider_Catalog {
 
 	/**
+	 * Option with the last list of models.
+	 */
+	const MODELS_OPTION = 'brain_alt_text_models';
+
+	/**
 	 * Names of the installed providers. Never contacts them, so it cannot say whether they are connected.
 	 *
 	 * @since 1.0.0
@@ -55,6 +60,32 @@ class Provider_Catalog {
 	 */
 	public function name( string $id ): string {
 		return $this->providers()[ $id ] ?? $id;
+	}
+
+	/**
+	 * Models found the last time the list was loaded. Never contacts a provider.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $provider_id Provider ID.
+	 * @return array<string, string> Name by model ID.
+	 */
+	public function known_models( string $provider_id ): array {
+		$known = get_option( self::MODELS_OPTION );
+
+		return is_array( $known ) && ( $known['provider'] ?? '' ) === $provider_id && is_array( $known['models'] ?? null ) ? $known['models'] : array();
+	}
+
+	/**
+	 * Whether the name of a model says that it is a small one. Providers do not publish prices in the list.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $model_id Model ID.
+	 * @return bool
+	 */
+	public static function is_small( string $model_id ): bool {
+		return 1 === preg_match( '/(^|[-_.])(mini|nano|flash|lite|haiku)([-_.]|$)/i', $model_id );
 	}
 
 	/**
@@ -92,6 +123,14 @@ class Provider_Catalog {
 			foreach ( $registry->findProviderModelsMetadataForSupport( $provider, $needs ) as $model ) {
 				$models[ $model->getId() ] = $model->getName();
 			}
+			update_option(
+				self::MODELS_OPTION,
+				array(
+					'provider' => $provider,
+					'models'   => $models,
+				),
+				false
+			);
 			return $models;
 		} catch ( \Throwable $e ) {
 			return $failed;
