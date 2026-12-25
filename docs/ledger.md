@@ -6,11 +6,11 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 
 | Milestone | Status | Notes |
 | --- | --- | --- |
-| 1. Repo, tooling, AI Client verification | done, except a live provider call | See `ai-client-notes.md`. A live call needs the owner's approval. |
+| 1. Repo, tooling, AI Client verification | done | See `ai-client-notes.md`. Live: OpenAI only, one image. Further live calls need the owner's approval. |
 | 2. Image preparation, prompt, vocabulary, output policy, gateway, tests | done | `Generation_Service::suggest()` runs the whole pipeline and saves nothing. |
 | 3. Alt text protection on save, upload hook, job table, rate limits, cron worker | done | Uploads are queued and processed once a site has consent, `enabled` and `auto_uploads`. |
 | 4. Library scan, queue controls, settings and review screens, REST | done | Media > Brain Alt Text with the tabs Overview, Images and Settings, and a box on the attachment screen. |
-| 5. Security, concurrency, multisite and performance tests | done, except a live provider call | See "Checks of milestone 5". |
+| 5. Security, concurrency, multisite and performance tests | done | See "Checks of milestone 5". |
 | 6. Plugin Check, readme, privacy text, clean install, release ZIP | done, except the points for the owner | Version 1.0.0, not tagged or submitted. See "Checks of milestone 6" and `release.md`. |
 
 ## Test runs
@@ -47,6 +47,7 @@ Found and fixed:
 - **Clean install** of the 1.0.0 ZIP without an AI provider, on WordPress 7.0 with PHP 8.2.0 and WordPress 7.2 with PHP 8.5.11: the three tabs, the privacy text, deactivation and uninstall work, with nothing from the plugin in the PHP log. On PHP 7.4 and 8.1, and on WordPress 6.9, the main file shows a notice and loads nothing (checked with stand-ins for WordPress).
 - **Plugin Check** on the 1.0.0 build: no findings.
 - **Official provider plugins** (`ai-provider-for-openai` 1.3.1, `-anthropic` 1.0.6, `-google` 1.3.1) with fake keys and intercepted traffic. The answers were written by hand, so this does not show that the live services accept the requests. Each plugin contacted only its own host, and no location data, title or file name was in the request. Errors 401, 429 and 500 and cut-off answers gave safe messages.
+- **Live request to OpenAI**, 2026-12-25, approved by the owner: one demo image on WordPress 7.1.2 with `gpt-5.4-mini`. HTTP 200 after one request, 2.8 s in total, 1149 input and 36 output tokens, status `ok`, a fitting description. It went to review and was not saved. Anthropic and Google are compatible by design, not verified.
 - **Chrome walkthrough** as in milestone 5, repeated on the 1.0.0 build: passed.
 
 Found and fixed:

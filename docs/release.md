@@ -17,7 +17,8 @@ For a new version, change it in four places: the header and constant in `brain-a
 
 Each point needs the owner.
 
-- [ ] One live request per provider. Until then OpenAI, Anthropic and Google are compatible by design, not verified. Update the sentence about this in `readme.txt` afterwards.
+- [x] One live request to OpenAI (see the ledger).
+- [ ] One live request each to Anthropic and Google. Until then both are compatible by design, not verified. Update the sentence about this in `readme.txt` afterwards.
 - [ ] Confirm the author, the WordPress.org user name under `Contributors`, and the support contact.
 - [ ] Check the names "Brain Alt Text" and "Brain" for trademarks.
 - [ ] Decide about a public repository. The CI workflow has never run on GitHub.

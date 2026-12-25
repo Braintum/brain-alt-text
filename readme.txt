@@ -51,7 +51,7 @@ Brain Alt Text helps you fill in missing alternative text for the images in your
 
 = Which AI providers can I use? =
 
-Any provider plugin that works with the WordPress AI Client and offers a model that reads images. The plugin is built to work with the official provider plugins for OpenAI, Anthropic and Google. Version 1.0.0 was checked with these three plugins and simulated answers, not with the live services. Try one image first.
+Any provider plugin that works with the WordPress AI Client and offers a model that reads images. The plugin is built to work with the official provider plugins for OpenAI, Anthropic and Google. Version 1.0.0 was checked with one live request to OpenAI. Anthropic and Google were checked with simulated answers only, not with the live services. Try one image first.
 
 = What does it cost? =
 
