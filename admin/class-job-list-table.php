@@ -16,7 +16,7 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 /**
  * Shows the jobs of one status with the actions that fit it.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Job_List_Table extends \WP_List_Table {
 
@@ -51,7 +51,7 @@ class Job_List_Table extends \WP_List_Table {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Job_Repository   $jobs    Job queue.
 	 * @param Provider_Catalog $catalog Providers.
@@ -75,7 +75,7 @@ class Job_List_Table extends \WP_List_Table {
 	/**
 	 * Loads the current page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -95,7 +95,7 @@ class Job_List_Table extends \WP_List_Table {
 	/**
 	 * Columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -112,7 +112,7 @@ class Job_List_Table extends \WP_List_Table {
 	/**
 	 * Text for an empty list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */

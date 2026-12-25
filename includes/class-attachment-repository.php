@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Reads alt text and plugin markers from attachments.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Attachment_Repository {
 
@@ -37,7 +37,7 @@ class Attachment_Repository {
 	 *
 	 * Absent and blank differ because a blank value may be intentional. Several rows where one has text are ambiguous.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return string One of the ALT_* constants.
@@ -62,7 +62,7 @@ class Attachment_Repository {
 	 * Existing alt text does not matter here: a person may ask for a suggestion and compare. Automatic jobs also
 	 * require is_missing_alt().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return true|\WP_Error
@@ -88,7 +88,7 @@ class Attachment_Repository {
 	/**
 	 * Whether the attachment has no meaningful alt text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return bool
@@ -100,7 +100,7 @@ class Attachment_Repository {
 	/**
 	 * Whether a stored value has no visible text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $value Meta value.
 	 * @return bool
@@ -116,7 +116,7 @@ class Attachment_Repository {
 	 * replaced with a conditional UPDATE, and a new row is checked for a competing one after the insert. Another
 	 * plugin that writes to the database directly can still win a race in the moment after that check.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $attachment_id Attachment ID.
 	 * @param string $alt           Checked plain text, unslashed.
@@ -134,7 +134,7 @@ class Attachment_Repository {
 	/**
 	 * Saves text a person approved, if the alt text is still the one that person saw.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $attachment_id Attachment ID.
 	 * @param string $alt           Checked plain text, unslashed.
@@ -153,7 +153,7 @@ class Attachment_Repository {
 	/**
 	 * Whether the plugin itself is saving alt text right now, so hooks can tell it from a person.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -232,7 +232,7 @@ class Attachment_Repository {
 	/**
 	 * Drops cached data of an attachment, because a worker can run longer than other requests.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return void

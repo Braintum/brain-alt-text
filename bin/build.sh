@@ -12,6 +12,12 @@ VERSION="$(sed -n 's/^ \* Version:[[:space:]]*//p' "$ROOT/brain-alt-text.php" | 
 rm -rf "$TARGET" "$DIST/brain-alt-text-$VERSION.zip"
 mkdir -p "$TARGET"
 rsync -a --exclude-from="$ROOT/.distignore" "$ROOT/" "$TARGET/"
-(cd "$DIST" && zip -qr "brain-alt-text-$VERSION.zip" brain-alt-text)
+# Same files in the same order with the same date: the same commit always gives the same ZIP.
+STAMP="$(TZ=UTC0 git -C "$ROOT" log -1 --date=format-local:%Y%m%d%H%M.%S --format=%cd)"
+find "$TARGET" -type d -exec chmod 755 {} +
+find "$TARGET" -type f -exec chmod 644 {} +
+find "$TARGET" -exec env TZ=UTC0 touch -t "$STAMP" {} +
+(cd "$DIST" && find brain-alt-text -type f | LC_ALL=C sort | TZ=UTC0 zip -qX "brain-alt-text-$VERSION.zip" -@)
 
 echo "Built $DIST/brain-alt-text-$VERSION.zip"
+shasum -a 256 "$DIST/brain-alt-text-$VERSION.zip"

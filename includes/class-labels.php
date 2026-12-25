@@ -12,14 +12,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Translates stored codes for people.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Labels {
 
 	/**
 	 * Name of a job status.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $status Status.
 	 * @return string
@@ -42,7 +42,7 @@ class Labels {
 	/**
 	 * Explanation of a reason code.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $reason Reason code.
 	 * @return string

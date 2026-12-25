@@ -66,9 +66,13 @@ if ( 'reserve' === $argv[1] ) {
 		usleep( 5000 );
 	}
 } elseif ( 'library-cancel' === $argv[1] ) {
-	// One process cancels while the others queue.
+	// One process cancels as soon as the others have queued the first images.
 	if ( 0 === (int) $argv[4] ) {
-		usleep( 40000 );
+		$jobs  = new BrainAltText\Job_Repository();
+		$until = microtime( true ) + 10;
+		while ( 0 === $jobs->counts()['queued'] && microtime( true ) < $until ) {
+			usleep( 1000 );
+		}
 		$plugin->queue()->cancel();
 	} else {
 		$plugin->queue()->work_on_library( 2 );

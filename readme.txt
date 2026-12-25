@@ -4,30 +4,110 @@ Tags: alt text, accessibility, images, ai, media
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.1.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Suggests accessible alternative text for Media Library images, using the AI provider you connect in WordPress.
+Writes missing alt text for Media Library images with the AI provider you connect in WordPress. You control wording, limits and review.
 
 == Description ==
 
-This is a development version. You find it under Media > Brain Alt Text.
+Brain Alt Text helps you fill in missing alternative text for the images in your Media Library. It uses the AI Client that is part of WordPress and the provider you connect under Settings > Connectors. There is no extra account and no service of our own in between.
 
-* Choose and approve one AI provider that you connected under Settings > Connectors.
-* Generate alt text for new uploads in the background.
-* Count existing images without alt text, then decide whether to start.
-* Review, edit, save or dismiss suggestions, and mark images as decorative or excluded.
-* Set a language, facts about your business, preferred terms and prohibited terms.
-* Limit the number of requests per day and per minute.
+**What it does**
 
-Existing alt text is never replaced automatically. The plugin fills the alt text in the Media Library. It does not change images that are already placed in posts and pages.
+* Writes alt text for new uploads in the background, if you switch this on.
+* Counts existing images without alt text for free. You then decide whether to start.
+* Suggests alt text for a single image on its edit screen.
+* Lets you review, edit, save or dismiss suggestions.
+* Lets you mark images as decorative or excluded.
+
+**You stay in control**
+
+* Nothing is sent before an administrator approves a provider. Only that provider is used.
+* Existing alt text is never replaced automatically.
+* Text with one of your prohibited terms is never saved by the plugin.
+* You set the language, facts about your business, preferred terms and extra instructions.
+* Limits per day and per minute apply to all requests. You can pause or cancel at any time.
+
+**Good to know**
+
+* AI can be wrong. Review the text, above all for products, labels and people.
+* Good alt text depends on how a page uses an image. The plugin cannot know this and does not guarantee that your site meets accessibility rules.
+* The plugin fills the alt text in the Media Library. Images that are already placed in posts and pages keep the alt text stored there.
+* Only JPEG, PNG and WebP files on your own server are supported. Animated images are skipped.
+* If another plugin also writes alt text automatically, switch one of them off. Otherwise you may pay twice.
+
+== Installation ==
+
+1. Install and connect an AI provider under Settings > Connectors. The model must be able to read images.
+2. Install and activate Brain Alt Text.
+3. Open Media > Brain Alt Text > Settings, choose the provider and save.
+4. Read what is sent, then approve it.
+5. Choose "Load models" and pick a model. A small one is usually enough.
+6. Try one image on the Overview tab before you start with the whole library.
+
+== Frequently Asked Questions ==
+
+= Which AI providers can I use? =
+
+Any provider plugin that works with the WordPress AI Client and offers a model that reads images. The plugin is built to work with the official provider plugins for OpenAI, Anthropic and Google. Version 1.0.0 was checked with these three plugins and simulated answers, not with the live services. Try one image first.
+
+= What does it cost? =
+
+The plugin is free. Your provider may bill each request, also failed ones. Expect at least one request for each image. The limits in this plugin count requests, not money, so set a spending limit with your provider as well.
+
+= Will it overwrite my alt text? =
+
+Not automatically. You can replace existing text yourself, one image at a time, after you have seen the suggestion.
+
+= An image has an empty alt text on purpose. What happens to it? =
+
+Images with an empty alt text are left out of a library run unless you include them. New uploads count as missing. Mark an image as decorative to leave it out for good.
+
+= Nothing happens after I start. Why? =
+
+The work runs through WP-Cron, which needs visits to your site. On quiet sites, or when WP-Cron is disabled, let your server run `wp cron event run --due-now` every minute. The Overview tab shows whether work is late, paused or stopped by a problem, and whether the daily limit is reached.
+
+= Why did a suggestion go to review? =
+
+For example because the model was not sure, the text was too long, it contained a prohibited term, or the image or your settings changed meanwhile. The list shows the reason.
+
+= Does it work on multisite? =
+
+Yes. Each site has its own approval, settings, limits and queue. Network activation does not approve anything for any site.
+
+= What happens when I delete the plugin? =
+
+Your alt text always stays. Settings, history and marks stay too, unless you choose otherwise in the settings.
+
+== Screenshots ==
+
+1. Overview with the queue and the number of images without alt text.
+2. Approval: what is sent, and to whom.
+3. Language and vocabulary settings.
+4. Review list with editable suggestions.
+5. Suggestion on the edit screen of an image.
 
 == External services ==
 
-Nothing is sent until an administrator approves a provider in the settings. After that, the plugin sends a reduced copy of an image and your text settings to that provider, for new uploads if you switch this on, for a library run you start, or when you ask for a suggestion. The title of the image is sent only if you switch this on. Loading the list of models also contacts the provider. Links to the terms of the providers will be added here before release.
+This plugin sends data to the AI provider that an administrator chooses and approves. It is needed to write the text. Without approval, the plugin sends nothing. The plugin author does not receive any data.
+
+**What is sent:** a reduced copy of the image without camera and location data, the language, and the business information, instructions and terms from your settings. The title of the image is sent only if you switch this on. Your provider plugin adds your access key.
+
+**When:** when a new image is processed, if you switched on new uploads; during a library run you started; when someone asks for a suggestion; and when you load the list of models. To write a text, the list of models can also be requested, without an image.
+
+**How to stop:** withdraw the approval under Media > Brain Alt Text > Settings.
+
+The connection itself is made by the provider plugin you install. These are the official ones:
+
+* [AI Provider for OpenAI](https://wordpress.org/plugins/ai-provider-for-openai/) sends to api.openai.com: [terms](https://openai.com/policies/services-agreement/), [privacy policy](https://openai.com/policies/privacy-policy/), [data in the API](https://platform.openai.com/docs/guides/your-data).
+* [AI Provider for Anthropic](https://wordpress.org/plugins/ai-provider-for-anthropic/) sends to api.anthropic.com: [terms](https://www.anthropic.com/legal/commercial-terms), [privacy policy](https://www.anthropic.com/legal/privacy).
+* [AI Provider for Google](https://wordpress.org/plugins/ai-provider-for-google/) sends to generativelanguage.googleapis.com: [terms](https://ai.google.dev/gemini-api/terms), [privacy policy](https://policies.google.com/privacy).
+
+If you use another provider, read its terms and privacy policy before you approve it.
 
 == Changelog ==
 
-= 0.1.0 =
-* Development version: generation engine, background queue, library run, review and settings.
+= 1.0.0 =
+* First release.

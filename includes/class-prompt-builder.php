@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Prompt text is written for the model and is not translated.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Prompt_Builder {
 
@@ -42,7 +42,7 @@ PROMPT;
 	/**
 	 * System instruction, with the administrator's guidance placed below the fixed rules.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $settings Settings.
 	 * @return string
@@ -62,7 +62,7 @@ PROMPT;
 	 *
 	 * Context is JSON-encoded so that it cannot break out of its data block.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $settings   Settings.
 	 * @param Vocabulary_Policy    $vocabulary Vocabulary rules.

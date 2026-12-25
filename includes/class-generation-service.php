@@ -15,14 +15,14 @@ defined( 'ABSPATH' ) || exit;
  * The service never saves anything. Every request it sends counts toward the
  * site's limits, whoever asked for it.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Generation_Service {
 
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings              $settings    Settings.
 	 * @param Attachment_Repository $attachments Attachments.
@@ -43,7 +43,7 @@ class Generation_Service {
 	/**
 	 * Generates a checked suggestion for one attachment. Callers check user capabilities.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return Suggestion|\WP_Error

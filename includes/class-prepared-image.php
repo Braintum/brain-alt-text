@@ -12,14 +12,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * In-memory derivative without metadata. Never stored.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final readonly class Prepared_Image {
 
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $bytes       Image bytes.
 	 * @param string $mime_type   MIME type of the bytes.
@@ -34,7 +34,7 @@ final readonly class Prepared_Image {
 	/**
 	 * Data URI for the AI client.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */

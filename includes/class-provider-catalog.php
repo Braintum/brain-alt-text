@@ -19,14 +19,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Reads the provider registry of the core AI Client.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Provider_Catalog {
 
 	/**
 	 * Names of the installed providers. Never contacts them, so it cannot say whether they are connected.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string> Name by provider ID.
 	 */
@@ -48,7 +48,7 @@ class Provider_Catalog {
 	/**
 	 * Name of a provider, or its ID when it is not installed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $id Provider ID.
 	 * @return string
@@ -60,7 +60,7 @@ class Provider_Catalog {
 	/**
 	 * Models of the approved provider that read images and write text. May contact that provider.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings $settings Settings.
 	 * @return array<string, string>|\WP_Error Name by model ID.

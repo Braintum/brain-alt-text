@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * change of the option, so submitted values and recorded consent could not be
  * told apart. Consent has its own form.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Settings_Screen {
 
@@ -27,7 +27,7 @@ class Settings_Screen {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings         $settings Settings.
 	 * @param Provider_Catalog $catalog  Providers.
@@ -37,7 +37,7 @@ class Settings_Screen {
 	/**
 	 * Registers the form handlers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -50,7 +50,7 @@ class Settings_Screen {
 	/**
 	 * Saves the settings form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -88,7 +88,7 @@ class Settings_Screen {
 	/**
 	 * Records the approval of the provider and switches processing on.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -118,7 +118,7 @@ class Settings_Screen {
 	/**
 	 * Withdraws the approval.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -132,7 +132,7 @@ class Settings_Screen {
 	/**
 	 * Prints the tab.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -177,7 +177,7 @@ class Settings_Screen {
 							<button type="button" class="button" id="bat-load-models"><?php esc_html_e( 'Load models', 'brain-alt-text' ); ?></button>
 							<span id="bat-models-message" role="status"></span>
 						<?php endif; ?>
-						<p class="description" id="bat-model-help"><?php esc_html_e( 'Leave empty to use the first model of this provider that can read images. If a named model is not available, nothing is generated.', 'brain-alt-text' ); ?></p>
+						<p class="description" id="bat-model-help"><?php esc_html_e( 'A small model is usually enough and costs less. Leave empty to use the first model in the list of the provider, which can be a large and expensive one. If a named model is not available, nothing is generated.', 'brain-alt-text' ); ?></p>
 					</td>
 				</tr>
 				<?php

@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Creates the per-site tables when they are first needed.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Installer {
 
@@ -24,7 +24,7 @@ class Installer {
 	/**
 	 * Name of the job table of the current site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -35,7 +35,7 @@ class Installer {
 	/**
 	 * Name of the one-row table with request counters, the worker lock, the pause switch and the library run.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -46,7 +46,7 @@ class Installer {
 	/**
 	 * Whether the tables of the current site exist in the current version.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -57,7 +57,7 @@ class Installer {
 	/**
 	 * Creates or updates the tables of the current site if needed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool Whether the tables are ready.
 	 */
@@ -68,7 +68,7 @@ class Installer {
 	/**
 	 * Creates or updates the tables.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool Whether the tables are ready.
 	 */
@@ -142,7 +142,7 @@ CREATE TABLE $state (
 	/**
 	 * Prepares the current site. Other sites of a network are prepared when they first need it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -154,7 +154,7 @@ CREATE TABLE $state (
 	/**
 	 * Stops scheduled work and takes the lock and running jobs away from a worker. Nothing is deleted.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -169,7 +169,7 @@ CREATE TABLE $state (
 	/**
 	 * Adds the plugin's tables to those removed when a site is deleted from a network.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[] $tables Table names.
 	 * @return string[]

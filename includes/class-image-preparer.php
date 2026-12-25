@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Checks a local attachment file and re-encodes it small and without metadata.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Image_Preparer {
 
@@ -28,7 +28,7 @@ class Image_Preparer {
 	/**
 	 * Prepares an attachment's image.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @param int $max_bytes     Largest allowed result.
@@ -65,7 +65,7 @@ class Image_Preparer {
 	/**
 	 * Hash of the attachment's current file.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return string Empty when the file is not available.

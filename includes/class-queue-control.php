@@ -12,14 +12,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Site-wide actions on the queue and the library run. Callers check capabilities.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Queue_Control {
 
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings       $settings  Settings.
 	 * @param Job_Repository $jobs      Job queue.
@@ -38,7 +38,7 @@ class Queue_Control {
 	/**
 	 * Schedules waiting work if it is allowed to run now, and removes the event otherwise.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -63,7 +63,7 @@ class Queue_Control {
 	/**
 	 * Continues the library run.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $seconds Time budget.
 	 * @return void
@@ -78,7 +78,7 @@ class Queue_Control {
 	/**
 	 * Pauses the queue.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -90,7 +90,7 @@ class Queue_Control {
 	/**
 	 * Continues after a pause or after a problem that stopped the queue.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -103,7 +103,7 @@ class Queue_Control {
 	/**
 	 * Cancels the library run and all jobs that have not ended.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int Number of canceled jobs.
 	 */
@@ -119,7 +119,7 @@ class Queue_Control {
 	/**
 	 * Queues all failed jobs again.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int Number of queued jobs.
 	 */

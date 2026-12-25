@@ -14,14 +14,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * Errors carry the HTTP status for the REST API in their data.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Review_Service {
 
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings              $settings    Settings.
 	 * @param Job_Repository        $jobs        Job queue.
@@ -40,7 +40,7 @@ class Review_Service {
 	/**
 	 * Generates a suggestion right now and keeps it for review. Never changes alt text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return Suggestion|\WP_Error
@@ -88,7 +88,7 @@ class Review_Service {
 	/**
 	 * Saves approved, possibly edited text for an open review.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $attachment_id Attachment ID.
 	 * @param string $alt           Approved text, unslashed.
@@ -129,7 +129,7 @@ class Review_Service {
 	/**
 	 * Rejects a suggestion. The image is not suggested again automatically.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return bool
@@ -141,7 +141,7 @@ class Review_Service {
 	/**
 	 * Marks an image as decorative or excluded, or removes the mark. Existing alt text is never changed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $attachment_id Attachment ID.
 	 * @param string $mark          Either decorative or excluded.

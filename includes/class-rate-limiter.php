@@ -18,14 +18,14 @@ defined( 'ABSPATH' ) || exit;
  * processes cannot exceed a limit. The minute limit counts clock minutes: two
  * full minutes can follow each other directly.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Rate_Limiter {
 
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings $settings Settings.
 	 */
@@ -34,7 +34,7 @@ class Rate_Limiter {
 	/**
 	 * Counts one request if both limits allow it. Any database problem counts as "not allowed".
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -76,7 +76,7 @@ class Rate_Limiter {
 	/**
 	 * Gives back a reservation when no request was sent.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -99,7 +99,7 @@ class Rate_Limiter {
 	/**
 	 * When the next request may be sent.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int Unix time; now or earlier when a request is possible.
 	 */
@@ -120,7 +120,7 @@ class Rate_Limiter {
 	/**
 	 * Requests counted in the current day and minute.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array{day: int, minute: int}
 	 */

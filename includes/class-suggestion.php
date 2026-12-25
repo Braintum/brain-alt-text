@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Result of the generation pipeline. Only STATUS_OK may ever be saved without a person reviewing it.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final readonly class Suggestion {
 
@@ -23,7 +23,7 @@ final readonly class Suggestion {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $status      One of the STATUS_* constants.
 	 * @param string   $alt_text    Plain text, possibly empty when a review is needed.

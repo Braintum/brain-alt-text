@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * review. check() must run again right before saving, because the settings may
  * have changed since the text was generated.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Output_Policy {
 
@@ -39,7 +39,7 @@ class Output_Policy {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Vocabulary_Policy $vocabulary Vocabulary rules.
 	 * @param int               $max_length Longest accepted alt text in characters.
@@ -52,7 +52,7 @@ class Output_Policy {
 	/**
 	 * Creates the policy for the current settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $settings Settings.
 	 * @return self
@@ -64,7 +64,7 @@ class Output_Policy {
 	/**
 	 * Turns a raw model response into a checked suggestion.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Generation_Result $result      Model response.
 	 * @param string            $fingerprint Hash of the source image.
@@ -108,7 +108,7 @@ class Output_Policy {
 	/**
 	 * Checks candidate alt text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $alt Candidate.
 	 * @return string[] Problem codes; empty when the text may be saved automatically.

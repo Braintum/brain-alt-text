@@ -1,0 +1,1106 @@
+# Copyright (C) 2026 Braintum
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Brain Alt Text 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/brain-alt-text\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-25T18:46:35+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.10.0\n"
+"X-Domain: brain-alt-text\n"
+
+#. Plugin Name of the plugin
+#: brain-alt-text.php
+#: admin/class-admin-page.php:118
+#: admin/class-admin-page.php:203
+#: admin/class-attachment-screen.php:63
+msgid "Brain Alt Text"
+msgstr ""
+
+#. Description of the plugin
+#: brain-alt-text.php
+msgid "Suggests accessible alternative text for Media Library images, using the AI provider you connect in WordPress."
+msgstr ""
+
+#. Author of the plugin
+#: brain-alt-text.php
+msgid "Braintum"
+msgstr ""
+
+#. Author URI of the plugin
+#: brain-alt-text.php
+msgid "https://www.braintum.com/"
+msgstr ""
+
+#: admin/class-admin-page.php:78
+msgid "This site can use an AI service to write alternative text for images in its Media Library. This happens only if an administrator approved the service."
+msgstr ""
+
+#: admin/class-admin-page.php:79
+msgid "For each image, a reduced copy without camera and location data is sent to the service, together with language and wording rules of this site. If the administrator chose so, the title of the image is sent as well. Images can show people. Names, email addresses and IP addresses of visitors are not sent."
+msgstr ""
+
+#: admin/class-admin-page.php:80
+msgid "The service processes the image under its own terms and decides how long it keeps the data. [Name the service and link to its privacy policy.]"
+msgstr ""
+
+#: admin/class-admin-page.php:81
+msgid "This site stores the status of each processed image, the name of the service and model, and suggested text until someone reviews it. Finished entries are deleted after 30 days, except the note that someone rejected or removed a text."
+msgstr ""
+
+#: admin/class-admin-page.php:83
+msgid "Use this text if you approved an AI provider in Brain Alt Text, and complete the part in brackets."
+msgstr ""
+
+#: admin/class-admin-page.php:147
+#: admin/class-admin-page.php:200
+#: admin/class-attachment-screen.php:88
+msgid "Settings"
+msgstr ""
+
+#: admin/class-admin-page.php:198
+msgid "Overview"
+msgstr ""
+
+#: admin/class-admin-page.php:199
+#: admin/class-admin-page.php:306
+msgid "Images"
+msgstr ""
+
+#: admin/class-admin-page.php:204
+msgid "Sections"
+msgstr ""
+
+#: admin/class-admin-page.php:218
+#: admin/class-rest-controller.php:406
+msgid "The database tables of Brain Alt Text could not be created."
+msgstr ""
+
+#. translators: %s: Link to the settings.
+#: admin/class-admin-page.php:240
+msgid "Nothing is sent to an AI provider yet. %s"
+msgstr ""
+
+#: admin/class-admin-page.php:241
+msgid "Choose and approve a provider"
+msgstr ""
+
+#: admin/class-admin-page.php:247
+msgid "This page needs JavaScript."
+msgstr ""
+
+#: admin/class-admin-page.php:251
+#: admin/class-job-list-table.php:107
+msgid "Status"
+msgstr ""
+
+#: admin/class-admin-page.php:254
+msgid "Background work is late. WordPress starts it when someone visits the site. On quiet sites, or when WP-Cron is disabled, let the server run \"wp cron event run --due-now\" every minute."
+msgstr ""
+
+#: admin/class-admin-page.php:257
+msgid "Images by status"
+msgstr ""
+
+#: admin/class-admin-page.php:261
+msgid "Pause"
+msgstr ""
+
+#: admin/class-admin-page.php:262
+msgid "Resume"
+msgstr ""
+
+#: admin/class-admin-page.php:263
+msgid "Cancel all waiting images? A request that is already on its way may still be billed."
+msgstr ""
+
+#: admin/class-admin-page.php:263
+msgid "Cancel waiting images"
+msgstr ""
+
+#: admin/class-admin-page.php:264
+msgid "Try all failed images again? Your provider may bill each new request."
+msgstr ""
+
+#: admin/class-admin-page.php:264
+msgid "Retry failed images"
+msgstr ""
+
+#: admin/class-admin-page.php:267
+msgid "Existing images"
+msgstr ""
+
+#: admin/class-admin-page.php:268
+msgid "First count the images without alt text. Counting is free and sends nothing. You then decide whether to start."
+msgstr ""
+
+#: admin/class-admin-page.php:278
+msgid "Also include images with an empty alt text. It may be empty on purpose, because the image is decorative."
+msgstr ""
+
+#: admin/class-admin-page.php:279
+msgid "Count images without alt text"
+msgstr ""
+
+#: admin/class-admin-page.php:283
+msgid "Try one image"
+msgstr ""
+
+#: admin/class-admin-page.php:284
+msgid "Sends the image you choose to your AI provider and shows the suggestion. This counts toward the daily limit, may be billed, and does not change the image."
+msgstr ""
+
+#: admin/class-admin-page.php:285
+msgid "Choose an image and generate"
+msgstr ""
+
+#: admin/class-admin-page.php:287
+msgid "Edit or save it in the review list"
+msgstr ""
+
+#: admin/class-admin-page.php:304
+msgid "Processing is switched off. You can dismiss or mark images, but not generate or save suggestions."
+msgstr ""
+
+#: admin/class-attachment-screen.php:80
+msgid "This image is decorative and needs no alt text"
+msgstr ""
+
+#: admin/class-attachment-screen.php:81
+msgid "Never generate alt text for this image"
+msgstr ""
+
+#: admin/class-attachment-screen.php:86
+msgid "AI suggestions are switched off for this site."
+msgstr ""
+
+#: admin/class-attachment-screen.php:92
+msgid "Suggest alt text"
+msgstr ""
+
+#: admin/class-attachment-screen.php:93
+msgid "Sends a reduced copy of this image to your AI provider. The request may be billed."
+msgstr ""
+
+#: admin/class-attachment-screen.php:99
+#: admin/class-job-list-table.php:106
+msgid "Suggestion"
+msgstr ""
+
+#: admin/class-attachment-screen.php:101
+msgid "Copy to alt text field"
+msgstr ""
+
+#: admin/class-attachment-screen.php:113
+msgid "These boxes are saved with the Update button. They do not change existing alt text."
+msgstr ""
+
+#: admin/class-job-list-table.php:104
+msgid "Image"
+msgstr ""
+
+#: admin/class-job-list-table.php:105
+msgid "Current alt text"
+msgstr ""
+
+#: admin/class-job-list-table.php:108
+msgid "Actions"
+msgstr ""
+
+#: admin/class-job-list-table.php:120
+msgid "No images with this status."
+msgstr ""
+
+#: admin/class-job-list-table.php:169
+msgid "(no title)"
+msgstr ""
+
+#. translators: %d: Attachment ID.
+#: admin/class-job-list-table.php:177
+msgid "ID %d"
+msgstr ""
+
+#: admin/class-job-list-table.php:190
+#: admin/class-settings-screen.php:155
+msgid "None"
+msgstr ""
+
+#. translators: %s: Image title.
+#: admin/class-job-list-table.php:208
+msgid "Suggested alt text for %s"
+msgstr ""
+
+#: admin/class-job-list-table.php:247
+msgid "Send this image to your AI provider again? The request may be billed."
+msgstr ""
+
+#: admin/class-job-list-table.php:251
+msgid "Replace alt text"
+msgstr ""
+
+#: admin/class-job-list-table.php:251
+msgid "Replace the current alt text of this image?"
+msgstr ""
+
+#: admin/class-job-list-table.php:252
+msgid "Save as alt text"
+msgstr ""
+
+#: admin/class-job-list-table.php:253
+msgid "New suggestion"
+msgstr ""
+
+#: admin/class-job-list-table.php:254
+msgid "Dismiss"
+msgstr ""
+
+#: admin/class-job-list-table.php:255
+msgid "Mark as decorative"
+msgstr ""
+
+#: admin/class-job-list-table.php:256
+#: admin/class-job-list-table.php:262
+msgid "Exclude"
+msgstr ""
+
+#: admin/class-job-list-table.php:261
+msgid "Cancel"
+msgstr ""
+
+#: admin/class-job-list-table.php:266
+msgid "Remove mark"
+msgstr ""
+
+#: admin/class-job-list-table.php:273
+msgid "Try again"
+msgstr ""
+
+#: admin/class-rest-controller.php:139
+msgid "A library run is already active."
+msgstr ""
+
+#: admin/class-rest-controller.php:158
+#: includes/class-provider-catalog.php:70
+msgid "Approve the provider and switch processing on first."
+msgstr ""
+
+#: admin/class-rest-controller.php:161
+msgid "This scan is no longer current. Scan the library again."
+msgstr ""
+
+#: admin/class-rest-controller.php:267
+#: includes/class-review-service.php:104
+msgid "This suggestion is no longer open. Reload the page."
+msgstr ""
+
+#: admin/class-rest-controller.php:283
+msgid "The mark was removed. The next library scan can include this image again."
+msgstr ""
+
+#: admin/class-rest-controller.php:302
+msgid "The status of this image changed. Reload the page."
+msgstr ""
+
+#: admin/class-settings-screen.php:69
+msgid "Settings saved."
+msgstr ""
+
+#: admin/class-settings-screen.php:71
+msgid "Processing is off, because you changed the provider or what is sent. Approve it again below."
+msgstr ""
+
+#. translators: %s: Name of a setting.
+#: admin/class-settings-screen.php:75
+msgid "The value for \"%s\" was not valid and has been adjusted."
+msgstr ""
+
+#. translators: %s: List of terms.
+#: admin/class-settings-screen.php:82
+msgid "These terms are both preferred and prohibited. They stay prohibited: %s"
+msgstr ""
+
+#: admin/class-settings-screen.php:105
+msgid "Nothing was approved. Tick the box to approve the provider."
+msgstr ""
+
+#: admin/class-settings-screen.php:108
+msgid "The settings changed meanwhile. Read the text again before you approve."
+msgstr ""
+
+#. translators: %s: Provider name.
+#: admin/class-settings-screen.php:112
+msgid "%s is approved and processing is on. Nothing is generated until you start it or switch on new uploads."
+msgstr ""
+
+#: admin/class-settings-screen.php:128
+msgid "The approval is withdrawn. Nothing more is sent."
+msgstr ""
+
+#: admin/class-settings-screen.php:149
+msgid "AI provider"
+msgstr ""
+
+#: admin/class-settings-screen.php:152
+msgid "Provider"
+msgstr ""
+
+#. translators: %s: Provider ID.
+#: admin/class-settings-screen.php:163
+msgid "%s (not installed)"
+msgstr ""
+
+#: admin/class-settings-screen.php:168
+msgid "Only this provider is ever used. Another choice needs a new approval."
+msgstr ""
+
+#: admin/class-settings-screen.php:172
+#: admin/class-settings-screen.php:436
+msgid "Model"
+msgstr ""
+
+#: admin/class-settings-screen.php:177
+msgid "Load models"
+msgstr ""
+
+#: admin/class-settings-screen.php:180
+msgid "A small model is usually enough and costs less. Leave empty to use the first model in the list of the provider, which can be a large and expensive one. If a named model is not available, nothing is generated."
+msgstr ""
+
+#: admin/class-settings-screen.php:185
+msgid "Processing"
+msgstr ""
+
+#: admin/class-settings-screen.php:185
+msgid "Allow this site to send images to the approved provider"
+msgstr ""
+
+#: admin/class-settings-screen.php:190
+msgid "Automation"
+msgstr ""
+
+#: admin/class-settings-screen.php:192
+msgid "New uploads"
+msgstr ""
+
+#: admin/class-settings-screen.php:192
+msgid "Generate alt text for new images"
+msgstr ""
+
+#: admin/class-settings-screen.php:192
+msgid "Images are processed in the background shortly after the upload."
+msgstr ""
+
+#: admin/class-settings-screen.php:194
+#: admin/class-settings-screen.php:197
+msgid "Saving"
+msgstr ""
+
+#: admin/class-settings-screen.php:198
+msgid "Save checked text automatically where alt text is missing"
+msgstr ""
+
+#: admin/class-settings-screen.php:199
+msgid "Let me review every suggestion"
+msgstr ""
+
+#: admin/class-settings-screen.php:200
+msgid "Existing alt text is never replaced automatically. AI text can be wrong, so review product images and labels."
+msgstr ""
+
+#: admin/class-settings-screen.php:204
+msgid "Other users"
+msgstr ""
+
+#: admin/class-settings-screen.php:204
+msgid "Users who can edit an image may ask for a suggestion"
+msgstr ""
+
+#: admin/class-settings-screen.php:204
+msgid "Otherwise only administrators can start paid requests."
+msgstr ""
+
+#: admin/class-settings-screen.php:207
+msgid "Language and vocabulary"
+msgstr ""
+
+#: admin/class-settings-screen.php:210
+#: admin/class-settings-screen.php:437
+msgid "Language"
+msgstr ""
+
+#: admin/class-settings-screen.php:218
+msgid "A language code such as de_DE. Leave empty to use the site language."
+msgstr ""
+
+#: admin/class-settings-screen.php:222
+msgid "About your business"
+msgstr ""
+
+#: admin/class-settings-screen.php:222
+msgid "Names and products the model should know. Only facts, no advertising."
+msgstr ""
+
+#: admin/class-settings-screen.php:223
+msgid "Extra instructions"
+msgstr ""
+
+#: admin/class-settings-screen.php:223
+msgid "Added to the fixed rules below. It cannot switch them off."
+msgstr ""
+
+#: admin/class-settings-screen.php:224
+msgid "Preferred terms"
+msgstr ""
+
+#: admin/class-settings-screen.php:224
+msgid "One per line. Used only when they fit the image."
+msgstr ""
+
+#: admin/class-settings-screen.php:225
+msgid "Prohibited terms"
+msgstr ""
+
+#: admin/class-settings-screen.php:225
+msgid "One per line. Text with one of these terms is never saved. Case, spaces and punctuation do not matter. Synonyms are not recognized."
+msgstr ""
+
+#: admin/class-settings-screen.php:228
+msgid "Prohibited terms match"
+msgstr ""
+
+#: admin/class-settings-screen.php:231
+msgid "Whole words and phrases"
+msgstr ""
+
+#: admin/class-settings-screen.php:232
+msgid "Also inside longer words"
+msgstr ""
+
+#: admin/class-settings-screen.php:237
+#: admin/class-settings-screen.php:438
+msgid "Target length"
+msgstr ""
+
+#: admin/class-settings-screen.php:237
+msgid "Characters the model should aim for."
+msgstr ""
+
+#: admin/class-settings-screen.php:238
+#: admin/class-settings-screen.php:439
+msgid "Maximum length"
+msgstr ""
+
+#: admin/class-settings-screen.php:238
+msgid "Longer text goes to review."
+msgstr ""
+
+#: admin/class-settings-screen.php:239
+msgid "Image titles"
+msgstr ""
+
+#: admin/class-settings-screen.php:239
+msgid "Also send the title of the image"
+msgstr ""
+
+#: admin/class-settings-screen.php:239
+msgid "Sends more data, so it needs a new approval."
+msgstr ""
+
+#: admin/class-settings-screen.php:243
+msgid "Show the full instructions sent with each image"
+msgstr ""
+
+#: admin/class-settings-screen.php:247
+msgid "Limits"
+msgstr ""
+
+#: admin/class-settings-screen.php:250
+#: admin/class-settings-screen.php:440
+msgid "Requests per day"
+msgstr ""
+
+#: admin/class-settings-screen.php:250
+msgid "Counts every request, also failed ones. Days start at midnight UTC. This is not a spending limit; set that with your provider."
+msgstr ""
+
+#: admin/class-settings-screen.php:251
+#: admin/class-settings-screen.php:441
+msgid "Requests per minute"
+msgstr ""
+
+#: admin/class-settings-screen.php:252
+#: admin/class-settings-screen.php:442
+msgid "Images per library run"
+msgstr ""
+
+#: admin/class-settings-screen.php:252
+msgid "You can continue with the rest afterwards."
+msgstr ""
+
+#: admin/class-settings-screen.php:253
+#: admin/class-settings-screen.php:443
+msgid "Attempts per image"
+msgstr ""
+
+#: admin/class-settings-screen.php:253
+msgid "Used after temporary errors. Each attempt may be billed."
+msgstr ""
+
+#: admin/class-settings-screen.php:255
+#: admin/class-settings-screen.php:444
+msgid "Largest image copy (KB)"
+msgstr ""
+
+#: admin/class-settings-screen.php:255
+msgid "Limits the reduced copy that is sent, not your uploads."
+msgstr ""
+
+#: admin/class-settings-screen.php:259
+msgid "Uninstall"
+msgstr ""
+
+#: admin/class-settings-screen.php:261
+msgid "Plugin data"
+msgstr ""
+
+#: admin/class-settings-screen.php:261
+msgid "Keep settings, history and marks when the plugin is deleted"
+msgstr ""
+
+#: admin/class-settings-screen.php:261
+msgid "Alt text always stays in the Media Library."
+msgstr ""
+
+#: admin/class-settings-screen.php:279
+msgid "Approval"
+msgstr ""
+
+#: admin/class-settings-screen.php:281
+msgid "No AI provider is installed. Install and connect one first."
+msgstr ""
+
+#: admin/class-settings-screen.php:286
+msgid "Choose a provider below and save. You can then read what is sent and approve it. Nothing is sent before that."
+msgstr ""
+
+#. translators: 1: Provider name, 2: Date.
+#: admin/class-settings-screen.php:292
+msgid "%1$s was approved on %2$s."
+msgstr ""
+
+#: admin/class-settings-screen.php:294
+msgid "Withdraw approval"
+msgstr ""
+
+#. translators: %s: Provider name.
+#: admin/class-settings-screen.php:306
+msgid "To suggest alt text, this site sends the following to %s for each image:"
+msgstr ""
+
+#: admin/class-settings-screen.php:310
+msgid "a reduced copy of the image, without camera and location data"
+msgstr ""
+
+#: admin/class-settings-screen.php:311
+msgid "the language, business information, instructions and terms from this page"
+msgstr ""
+
+#: admin/class-settings-screen.php:313
+msgid "the title of the image"
+msgstr ""
+
+#: admin/class-settings-screen.php:316
+msgid "Images can show people or confidential content. The provider decides how long it keeps the data and may bill every request, also failed ones. Check its terms before you approve. The approval is valid for this site only, and you can withdraw it at any time."
+msgstr ""
+
+#. translators: %s: Provider name.
+#: admin/class-settings-screen.php:320
+msgid "I approve sending this data to %s."
+msgstr ""
+
+#: admin/class-settings-screen.php:324
+msgid "Approve and switch on"
+msgstr ""
+
+#: admin/class-settings-screen.php:346
+msgid "Manage providers under Settings > Connectors"
+msgstr ""
+
+#: admin/class-settings-screen.php:462
+msgid "You are not allowed to change these settings."
+msgstr ""
+
+#. translators: 1: Required PHP version, 2: Required WordPress version.
+#: brain-alt-text.php:57
+msgid "Brain Alt Text requires PHP %1$s or later and WordPress %2$s or later. It has not been loaded."
+msgstr ""
+
+#: includes/class-attachment-repository.php:73
+msgid "This is not a Media Library item."
+msgstr ""
+
+#: includes/class-attachment-repository.php:76
+#: includes/class-image-preparer.php:320
+#: includes/class-labels.php:79
+msgid "Only JPEG, PNG and WebP images are supported."
+msgstr ""
+
+#: includes/class-attachment-repository.php:79
+msgid "This image is marked as decorative."
+msgstr ""
+
+#: includes/class-attachment-repository.php:82
+msgid "This image is excluded from generation."
+msgstr ""
+
+#: includes/class-generation-service.php:55
+msgid "AI processing has not been approved for this site."
+msgstr ""
+
+#: includes/class-generation-service.php:88
+msgid "The request limit of this site is reached. Try again later."
+msgstr ""
+
+#: includes/class-image-preparer.php:318
+msgid "The image file is not available on this server."
+msgstr ""
+
+#: includes/class-image-preparer.php:319
+msgid "The image file is outside the uploads directory."
+msgstr ""
+
+#: includes/class-image-preparer.php:321
+#: includes/class-labels.php:83
+msgid "Animated images are not supported."
+msgstr ""
+
+#: includes/class-image-preparer.php:322
+msgid "The image is too large to process."
+msgstr ""
+
+#: includes/class-image-preparer.php:323
+msgid "The image could not be read."
+msgstr ""
+
+#: includes/class-labels.php:29
+#: assets/admin.js:58
+msgid "Waiting"
+msgstr ""
+
+#: includes/class-labels.php:30
+msgid "Waiting to try again"
+msgstr ""
+
+#: includes/class-labels.php:31
+#: assets/admin.js:59
+msgid "In progress"
+msgstr ""
+
+#: includes/class-labels.php:32
+#: assets/admin.js:60
+msgid "Needs review"
+msgstr ""
+
+#: includes/class-labels.php:33
+#: assets/admin.js:61
+msgid "Saved"
+msgstr ""
+
+#: includes/class-labels.php:34
+#: assets/admin.js:63
+msgid "Skipped"
+msgstr ""
+
+#: includes/class-labels.php:35
+#: assets/admin.js:62
+msgid "Failed"
+msgstr ""
+
+#: includes/class-labels.php:36
+#: assets/admin.js:64
+msgid "Canceled"
+msgstr ""
+
+#: includes/class-labels.php:53
+msgid "You asked for this suggestion."
+msgstr ""
+
+#: includes/class-labels.php:54
+msgid "This site reviews every suggestion."
+msgstr ""
+
+#: includes/class-labels.php:55
+msgid "The AI model was not sure about this image."
+msgstr ""
+
+#: includes/class-labels.php:56
+msgid "The image may be decorative."
+msgstr ""
+
+#: includes/class-labels.php:57
+msgid "The settings changed while the text was generated."
+msgstr ""
+
+#: includes/class-labels.php:58
+msgid "The text does not follow the current rules."
+msgstr ""
+
+#: includes/class-labels.php:59
+msgid "The alt text changed while the text was generated."
+msgstr ""
+
+#: includes/class-labels.php:60
+msgid "The image changed while the text was generated."
+msgstr ""
+
+#: includes/class-labels.php:62
+msgid "The text is empty."
+msgstr ""
+
+#: includes/class-labels.php:63
+msgid "The text contains invalid characters."
+msgstr ""
+
+#: includes/class-labels.php:64
+msgid "The text contains control characters."
+msgstr ""
+
+#: includes/class-labels.php:65
+msgid "The text contains HTML."
+msgstr ""
+
+#: includes/class-labels.php:66
+msgid "The text is longer than the allowed maximum."
+msgstr ""
+
+#: includes/class-labels.php:67
+msgid "The text starts with a phrase such as \"image of\" or is a file name."
+msgstr ""
+
+#: includes/class-labels.php:68
+msgid "The text contains a prohibited term."
+msgstr ""
+
+#: includes/class-labels.php:69
+msgid "This server could not check the text for prohibited terms."
+msgstr ""
+
+#: includes/class-labels.php:71
+msgid "The image already has alt text."
+msgstr ""
+
+#: includes/class-labels.php:72
+msgid "Someone wrote the alt text by hand."
+msgstr ""
+
+#: includes/class-labels.php:73
+msgid "Someone removed the alt text on purpose."
+msgstr ""
+
+#: includes/class-labels.php:74
+msgid "The suggestion was dismissed."
+msgstr ""
+
+#: includes/class-labels.php:75
+msgid "Canceled by an administrator."
+msgstr ""
+
+#: includes/class-labels.php:76
+msgid "The image is marked as decorative."
+msgstr ""
+
+#: includes/class-labels.php:77
+msgid "The image is excluded."
+msgstr ""
+
+#: includes/class-labels.php:78
+msgid "The image is no longer in the Media Library."
+msgstr ""
+
+#: includes/class-labels.php:80
+msgid "The image file is outside the uploads folder."
+msgstr ""
+
+#: includes/class-labels.php:81
+msgid "The image file could not be read."
+msgstr ""
+
+#: includes/class-labels.php:82
+msgid "The image is too large."
+msgstr ""
+
+#: includes/class-labels.php:84
+msgid "The image file is not on this server."
+msgstr ""
+
+#: includes/class-labels.php:85
+msgid "The request was interrupted."
+msgstr ""
+
+#: includes/class-labels.php:87
+msgid "AI processing is not approved for this site."
+msgstr ""
+
+#: includes/class-labels.php:88
+msgid "The request limit of this site is reached."
+msgstr ""
+
+#: includes/class-labels.php:89
+#: includes/class-wordpress-ai-gateway.php:245
+msgid "AI requests are blocked on this site."
+msgstr ""
+
+#: includes/class-labels.php:90
+msgid "The approved AI provider is not installed."
+msgstr ""
+
+#: includes/class-labels.php:91
+msgid "The approved AI provider is not connected."
+msgstr ""
+
+#: includes/class-labels.php:92
+#: includes/class-wordpress-ai-gateway.php:248
+msgid "The request could not be limited to the approved AI provider."
+msgstr ""
+
+#: includes/class-labels.php:93
+#: includes/class-wordpress-ai-gateway.php:249
+msgid "The approved AI provider has no matching model that can read images."
+msgstr ""
+
+#: includes/class-labels.php:94
+msgid "The AI provider rejected the credentials."
+msgstr ""
+
+#: includes/class-labels.php:95
+msgid "The AI provider is limiting requests."
+msgstr ""
+
+#: includes/class-labels.php:96
+#: includes/class-wordpress-ai-gateway.php:252
+msgid "The AI provider declined to describe this image."
+msgstr ""
+
+#: includes/class-labels.php:97
+#: includes/class-wordpress-ai-gateway.php:253
+msgid "The AI provider returned an incomplete response."
+msgstr ""
+
+#: includes/class-labels.php:98
+msgid "The AI model answered in an unexpected format."
+msgstr ""
+
+#: includes/class-labels.php:99
+#: includes/class-wordpress-ai-gateway.php:254
+msgid "The AI provider could not complete the request."
+msgstr ""
+
+#: includes/class-labels.php:102
+msgid "The image could not be processed."
+msgstr ""
+
+#: includes/class-output-policy.php:78
+msgid "The AI model returned a response in an unexpected format."
+msgstr ""
+
+#. translators: %s: Time span, for example "5 minutes".
+#: includes/class-overview.php:112
+msgid "%s ago"
+msgstr ""
+
+#: includes/class-provider-catalog.php:73
+msgid "The models could not be loaded. Check the connection under Settings > Connectors."
+msgstr ""
+
+#: includes/class-review-service.php:60
+msgid "A suggestion for this image is already being generated."
+msgstr ""
+
+#: includes/class-review-service.php:82
+msgid "The image was changed or canceled while the suggestion was generated. Nothing was saved."
+msgstr ""
+
+#: includes/class-review-service.php:111
+msgid "The image file changed after this text was suggested. Generate a new suggestion."
+msgstr ""
+
+#: includes/class-review-service.php:122
+msgid "The alt text was changed by someone else. Reload the page and check it."
+msgstr ""
+
+#: includes/class-review-service.php:178
+msgid "AI processing is not approved and switched on for this site."
+msgstr ""
+
+#: includes/class-wordpress-ai-gateway.php:246
+msgid "The approved AI provider is not available. Check Settings > Connectors."
+msgstr ""
+
+#: includes/class-wordpress-ai-gateway.php:247
+msgid "The approved AI provider is not connected. Check Settings > Connectors."
+msgstr ""
+
+#: includes/class-wordpress-ai-gateway.php:250
+msgid "The AI provider rejected the credentials. Check Settings > Connectors."
+msgstr ""
+
+#: includes/class-wordpress-ai-gateway.php:251
+msgid "The AI provider is limiting requests. Try again later."
+msgstr ""
+
+#: assets/admin.js:16
+msgid "The request failed. Try again."
+msgstr ""
+
+#: assets/admin.js:33
+msgid "Processing is off."
+msgstr ""
+
+#. translators: %s: Reason.
+#: assets/admin.js:38
+msgid "Stopped because of a problem: %s Fix it, then choose Resume."
+msgstr ""
+
+#: assets/admin.js:40
+msgid "Paused."
+msgstr ""
+
+#: assets/admin.js:42
+msgid "The daily limit is reached. Work continues after midnight UTC."
+msgstr ""
+
+#. translators: 1: Provider name, 2: Number of requests, 3: Daily limit.
+#: assets/admin.js:46
+msgid "Provider: %1$s. Requests today: %2$s of %3$s."
+msgstr ""
+
+#: assets/admin.js:48
+msgid "New uploads are processed automatically."
+msgstr ""
+
+#: assets/admin.js:48
+msgid "New uploads are not processed."
+msgstr ""
+
+#. translators: %s: Time, for example "5 minutes ago".
+#: assets/admin.js:51
+msgid "Last successful background request: %s."
+msgstr ""
+
+#: assets/admin.js:87
+msgid "The last library run was canceled."
+msgstr ""
+
+#. translators: 1: Number of images without alt text, 2: Number of all images.
+#: assets/admin.js:92
+msgid "%1$s of %2$s images can get alt text."
+msgstr ""
+
+#. translators: %s: Number of images.
+#: assets/admin.js:96
+msgid "Not included, because their alt text is empty: %s."
+msgstr ""
+
+#. translators: %s: Number of images.
+#: assets/admin.js:100
+msgid "Not included, because they are already in the image list: %s."
+msgstr ""
+
+#. translators: %s: Number of images.
+#: assets/admin.js:104
+msgid "Marked as decorative or excluded: %s."
+msgstr ""
+
+#. translators: %s: Number of images.
+#: assets/admin.js:108
+msgid "Not a JPEG, PNG or WebP image: %s."
+msgstr ""
+
+#. translators: %s: Number of images.
+#: assets/admin.js:112
+msgid "Added to the queue by this run: %s."
+msgstr ""
+
+#. translators: 1: Number of requests, 2: Number of days.
+#: assets/admin.js:120
+msgid "Starting sends about %1$s requests, more if some must be repeated. At your daily limit this takes about %2$s day."
+msgid_plural "Starting sends about %1$s requests, more if some must be repeated. At your daily limit this takes about %2$s days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:132
+msgid "You review every suggestion before it is saved."
+msgstr ""
+
+#: assets/admin.js:133
+msgid "Checked text is saved automatically. Your provider may bill each request."
+msgstr ""
+
+#: assets/admin.js:162
+msgid "Adding images to the queue…"
+msgstr ""
+
+#: assets/admin.js:162
+msgid "Counting images…"
+msgstr ""
+
+#. translators: %s: Number of images.
+#: assets/admin.js:175
+msgid "Generate alt text for %s image"
+msgid_plural "Generate alt text for %s images"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:237
+msgid "Choose an image to send"
+msgstr ""
+
+#: assets/admin.js:238
+msgid "Send and generate"
+msgstr ""
+
+#: assets/admin.js:249
+#: assets/admin.js:297
+#: assets/admin.js:358
+msgid "Generating…"
+msgstr ""
+
+#: assets/admin.js:255
+msgid "(no text)"
+msgstr ""
+
+#: assets/admin.js:297
+msgid "Saving…"
+msgstr ""
+
+#: assets/admin.js:302
+msgid "New suggestion."
+msgstr ""
+
+#: assets/admin.js:326
+msgid "Loading…"
+msgstr ""
+
+#. translators: %s: Number of models.
+#: assets/admin.js:339
+msgid "%s model can read images. Choose it in the field."
+msgid_plural "%s models can read images. Choose one in the field."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:363
+msgid "Check the suggestion before you use it."
+msgstr ""
+
+#: assets/admin.js:376
+msgid "Replace the text in the alt text field?"
+msgstr ""
+
+#: assets/admin.js:382
+msgid "Copied. Choose Update to save it."
+msgstr ""

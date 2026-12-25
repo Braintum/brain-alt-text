@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * changed the run meanwhile. So a crash repeats at most one step, two processes
  * never work on the same step, and a cancellation always wins.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Library_Run {
 
@@ -65,7 +65,7 @@ class Library_Run {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings              $settings    Settings.
 	 * @param Job_Repository        $jobs        Job queue.
@@ -80,7 +80,7 @@ class Library_Run {
 	/**
 	 * Current run.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed> See DEFAULTS.
 	 */
@@ -91,7 +91,7 @@ class Library_Run {
 	/**
 	 * Whether a run still has steps to do.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -102,7 +102,7 @@ class Library_Run {
 	/**
 	 * Starts to count images without alt text. Sends and queues nothing.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $include_blank Whether images with an empty alt text count as missing. It may be empty on purpose.
 	 * @return bool False when a run is active.
@@ -133,7 +133,7 @@ class Library_Run {
 	/**
 	 * Starts to queue the counted images, or continues after the limit of one run was reached.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $id Run the administrator confirmed.
 	 * @return bool False when that run is not waiting for a start.
@@ -155,7 +155,7 @@ class Library_Run {
 	/**
 	 * Ends the run. Jobs that are already queued are not changed here.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -176,7 +176,7 @@ class Library_Run {
 	/**
 	 * Works on the run for a limited time.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $seconds No new step starts after this time.
 	 * @return void

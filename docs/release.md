@@ -1,0 +1,30 @@
+# Release
+
+## Build
+
+```bash
+composer check
+wp i18n make-pot . languages/brain-alt-text.pot --exclude=vendor,dist,tests,bin,docs
+bin/build.sh      # prints the SHA-256 of the ZIP
+wp plugin check dist/brain-alt-text/
+```
+
+The same commit gives the same ZIP on the same machine. Commit first, then build. The files in `.wordpress-org/` go to the `assets` folder of the WordPress.org SVN repository, not into the ZIP. The screenshots show drawn images and simulated answers.
+
+For a new version, change it in four places: the header and constant in `brain-alt-text.php`, and `Stable tag` and the changelog in `readme.txt`.
+
+## Open before 1.0.0 is submitted
+
+Each point needs the owner.
+
+- [ ] One live request per provider. Until then OpenAI, Anthropic and Google are compatible by design, not verified. Update the sentence about this in `readme.txt` afterwards.
+- [ ] Confirm the author, the WordPress.org user name under `Contributors`, and the support contact.
+- [ ] Check the names "Brain Alt Text" and "Brain" for trademarks.
+- [ ] Decide about a public repository. The CI workflow has never run on GitHub.
+- [ ] Try the screens once with a screen reader.
+- [ ] Approve the submission, then tag the commit `v1.0.0`.
+
+## After the approval by WordPress.org
+
+1. Copy the content of `dist/brain-alt-text/` to `trunk` and `tags/1.0.0`, and `.wordpress-org/` to `assets`.
+2. Install the version from the directory on a clean site and repeat one request.

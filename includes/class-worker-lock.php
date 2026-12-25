@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Lets one worker per site run at a time. The lock expires, so a crashed worker cannot block the queue forever.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Worker_Lock {
 
@@ -28,7 +28,7 @@ class Worker_Lock {
 	/**
 	 * Takes the lock if it is free or expired.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $seconds Seconds until the lock expires.
 	 * @return bool
@@ -55,7 +55,7 @@ class Worker_Lock {
 	/**
 	 * Extends the lock. Fails when the lock was taken away, for example by deactivating the plugin.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $seconds Seconds until the lock expires.
 	 * @return bool
@@ -87,7 +87,7 @@ class Worker_Lock {
 	/**
 	 * Takes the lock away from any worker. That worker stops before its next job.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -100,7 +100,7 @@ class Worker_Lock {
 	/**
 	 * Releases the lock if this object still holds it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */

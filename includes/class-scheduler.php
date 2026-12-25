@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Schedules the worker only while work is waiting.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Scheduler {
 
@@ -23,7 +23,7 @@ class Scheduler {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Job_Repository $jobs Job queue.
 	 */
@@ -32,7 +32,7 @@ class Scheduler {
 	/**
 	 * Schedules the worker for the next waiting job.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $earliest Do not run before this Unix time.
 	 * @return void
@@ -50,7 +50,7 @@ class Scheduler {
 	/**
 	 * Schedules one worker run.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int  $time    Unix time.
 	 * @param bool $replace Whether to replace an earlier run. A later one is always replaced.
@@ -69,7 +69,7 @@ class Scheduler {
 	/**
 	 * Schedules the next part of a library scan, for the case that nobody keeps the page open.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -82,7 +82,7 @@ class Scheduler {
 	/**
 	 * Schedules the daily cleanup.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -95,7 +95,7 @@ class Scheduler {
 	/**
 	 * Removes all scheduled events.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */

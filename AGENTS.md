@@ -2,7 +2,7 @@
 
 WordPress plugin that generates image alt text with the core AI Client. It will be distributed on WordPress.org.
 
-- **Plan:** Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md` (brainvault MCP server). **Status:** `docs/ledger.md`.
+- **Plan:** Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md` (brainvault MCP server). **Status:** `docs/ledger.md`. **Release steps:** `docs/release.md`.
 - **Read before touching the gateway:** `docs/ai-client-notes.md`.
 
 ## Rules

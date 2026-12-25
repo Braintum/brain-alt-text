@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * Site-wide actions need manage_options. Actions on one image also need the
  * right to edit that image.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class REST_Controller {
 
@@ -29,7 +29,7 @@ class REST_Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings       $settings Settings.
 	 * @param Job_Repository $jobs     Job queue.
@@ -46,7 +46,7 @@ class REST_Controller {
 	/**
 	 * Registers all routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -115,7 +115,7 @@ class REST_Controller {
 	/**
 	 * State for the overview.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>|\WP_Error
 	 */
@@ -126,7 +126,7 @@ class REST_Controller {
 	/**
 	 * Starts to count images.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return array<string, mixed>|\WP_Error
@@ -145,7 +145,7 @@ class REST_Controller {
 	/**
 	 * Starts to queue the counted images.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return array<string, mixed>|\WP_Error
@@ -167,7 +167,7 @@ class REST_Controller {
 	/**
 	 * Does the next part of an active run.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>|\WP_Error
 	 */
@@ -183,7 +183,7 @@ class REST_Controller {
 	/**
 	 * Pauses, resumes, cancels or retries the queue.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return array<string, mixed>|\WP_Error
@@ -215,7 +215,7 @@ class REST_Controller {
 	/**
 	 * Generates a suggestion for one image.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return array<string, mixed>|\WP_Error
@@ -242,7 +242,7 @@ class REST_Controller {
 	/**
 	 * Saves approved text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return array<string, mixed>|\WP_Error
@@ -256,7 +256,7 @@ class REST_Controller {
 	/**
 	 * Rejects a suggestion.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return array<string, mixed>|\WP_Error
@@ -270,7 +270,7 @@ class REST_Controller {
 	/**
 	 * Marks an image or removes a mark.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return array<string, mixed>
@@ -286,7 +286,7 @@ class REST_Controller {
 	/**
 	 * Cancels or retries the job of one image.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return array<string, mixed>|\WP_Error

@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Opening a tab reads local data only. It never contacts a provider and never starts work.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Admin_Page {
 
@@ -37,7 +37,7 @@ class Admin_Page {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings         $settings Settings.
 	 * @param Job_Repository   $jobs     Job queue.
@@ -54,7 +54,7 @@ class Admin_Page {
 	/**
 	 * Registers hooks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -62,13 +62,36 @@ class Admin_Page {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( BRAIN_ALT_TEXT_FILE ), array( $this, 'action_links' ) );
+		add_action( 'admin_init', array( $this, 'add_privacy_text' ) );
 		$this->settings_screen()->boot();
+	}
+
+	/**
+	 * Suggests text for the privacy policy of the site.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	public function add_privacy_text(): void {
+		$paragraphs = array(
+			__( 'This site can use an AI service to write alternative text for images in its Media Library. This happens only if an administrator approved the service.', 'brain-alt-text' ),
+			__( 'For each image, a reduced copy without camera and location data is sent to the service, together with language and wording rules of this site. If the administrator chose so, the title of the image is sent as well. Images can show people. Names, email addresses and IP addresses of visitors are not sent.', 'brain-alt-text' ),
+			__( 'The service processes the image under its own terms and decides how long it keeps the data. [Name the service and link to its privacy policy.]', 'brain-alt-text' ),
+			__( 'This site stores the status of each processed image, the name of the service and model, and suggested text until someone reviews it. Finished entries are deleted after 30 days, except the note that someone rejected or removed a text.', 'brain-alt-text' ),
+		);
+		$text       = '<p class="privacy-policy-tutorial">' . esc_html__( 'Use this text if you approved an AI provider in Brain Alt Text, and complete the part in brackets.', 'brain-alt-text' ) . '</p>';
+		foreach ( $paragraphs as $paragraph ) {
+			$text .= '<p>' . esc_html( $paragraph ) . '</p>';
+		}
+
+		wp_add_privacy_policy_content( 'Brain Alt Text', $text );
 	}
 
 	/**
 	 * Address of a tab.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $tab  Tab: overview, images or settings.
 	 * @param array  $args More query arguments.
@@ -87,7 +110,7 @@ class Admin_Page {
 	/**
 	 * Adds the page to the Media menu.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -99,7 +122,7 @@ class Admin_Page {
 	/**
 	 * Creates the image list before output starts, because it registers its columns with the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -113,7 +136,7 @@ class Admin_Page {
 	/**
 	 * Adds a link on the Plugins screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[] $links Links.
 	 * @return string[]
@@ -130,7 +153,7 @@ class Admin_Page {
 	/**
 	 * Loads scripts and styles on this page only.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $hook Hook suffix of the current page.
 	 * @return void
@@ -151,7 +174,7 @@ class Admin_Page {
 	/**
 	 * Loads the shared script and style.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -165,7 +188,7 @@ class Admin_Page {
 	/**
 	 * Prints the page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */

@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  * a worker makes checks that token, so a worker that was canceled or lost its
  * lease cannot finish the job.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Job_Repository {
 
@@ -51,7 +51,7 @@ class Job_Repository {
 	 *
 	 * A bulk run also takes over canceled jobs, because an administrator asked for the whole library again.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int         $attachment_id Attachment ID.
 	 * @param string      $source        Where the job comes from: upload, bulk or manual.
@@ -109,7 +109,7 @@ class Job_Repository {
 	/**
 	 * Job of an attachment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return object|null
@@ -125,7 +125,7 @@ class Job_Repository {
 	 *
 	 * The attempt is counted first, so a crash during a request cannot lead to endless paid retries.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $seconds Lease time.
 	 * @return object|null
@@ -174,7 +174,7 @@ class Job_Repository {
 	/**
 	 * Whether the worker still owns the job. False after cancellation or when the lease ran out.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param object $job Claimed job.
 	 * @return bool
@@ -197,7 +197,7 @@ class Job_Repository {
 	/**
 	 * Stores details on a job the worker owns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param object               $job  Claimed job.
 	 * @param array<string, mixed> $data Columns.
@@ -210,7 +210,7 @@ class Job_Repository {
 	/**
 	 * Ends a job.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param object      $job    Claimed job.
 	 * @param string      $status Final status or REVIEW.
@@ -235,7 +235,7 @@ class Job_Repository {
 	/**
 	 * Puts a job back for later.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param object $job           Claimed job.
 	 * @param int    $time          Unix time of the next attempt.
@@ -260,7 +260,7 @@ class Job_Repository {
 	/**
 	 * Takes over jobs whose worker disappeared. Their request may have been billed, so the attempt still counts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $max_attempts Attempt limit.
 	 * @return void
@@ -296,7 +296,7 @@ class Job_Repository {
 	/**
 	 * Takes running jobs away from their worker, for example on deactivation.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -320,7 +320,7 @@ class Job_Repository {
 	/**
 	 * Cancels a job that has not ended. A request that is already on its way may still be billed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return bool Whether a job was canceled.
@@ -332,7 +332,7 @@ class Job_Repository {
 	/**
 	 * Cancels all waiting and running jobs, except suggestions a person is waiting for.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string|null $run_id Only jobs of this bulk run.
 	 * @return int Number of canceled jobs.
@@ -361,7 +361,7 @@ class Job_Repository {
 	/**
 	 * Queues all failed jobs again. Only for an explicit request by a person.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int Number of queued jobs.
 	 */
@@ -384,7 +384,7 @@ class Job_Repository {
 	/**
 	 * Starts a finished job again. Only for an explicit request by a person.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return bool Whether the job was queued.
@@ -412,7 +412,7 @@ class Job_Repository {
 	/**
 	 * Reacts to a person changing existing alt text. Their decision wins over the job.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int  $attachment_id Attachment ID.
 	 * @param bool $cleared       Whether the text was removed instead of replaced.
@@ -429,7 +429,7 @@ class Job_Repository {
 	/**
 	 * Ends an open review after a person saved alt text elsewhere, for example on the attachment screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $attachment_id Attachment ID.
 	 * @param string $alt           Saved alt text.
@@ -446,7 +446,7 @@ class Job_Repository {
 	/**
 	 * Ends an open review.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int  $attachment_id Attachment ID.
 	 * @param bool $approved      Whether the suggestion was saved. Otherwise it was rejected.
@@ -459,7 +459,7 @@ class Job_Repository {
 	/**
 	 * Ends open work on an image that was marked as decorative or excluded.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $attachment_id Attachment ID.
 	 * @param string $reason        Reason code of the mark.
@@ -472,7 +472,7 @@ class Job_Repository {
 	/**
 	 * Forgets a job that ended because of a mark, so the next library scan finds the image again.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $attachment_id Attachment ID.
 	 * @param string $reason        Reason code of the mark.
@@ -496,7 +496,7 @@ class Job_Repository {
 	 *
 	 * The previous row is kept in memory, so restore() can bring it back when no suggestion was made.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @param int $seconds       Lease time.
@@ -562,7 +562,7 @@ class Job_Repository {
 	/**
 	 * Brings back the state before begin_manual().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param object $job Job from begin_manual().
 	 * @return void
@@ -587,7 +587,7 @@ class Job_Repository {
 	/**
 	 * Status of several attachments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $attachment_ids Attachment IDs.
 	 * @return array<int, string> Status by attachment ID. Attachments without a job are left out.
@@ -612,7 +612,7 @@ class Job_Repository {
 	/**
 	 * Number of jobs in each status.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, int>
 	 */
@@ -630,7 +630,7 @@ class Job_Repository {
 	/**
 	 * Number of jobs a bulk run has added.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $run_id Bulk run.
 	 * @return int
@@ -644,7 +644,7 @@ class Job_Repository {
 	/**
 	 * One page of jobs in a status, latest change first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $status   Status.
 	 * @param int    $page     Page number, starting at 1.
@@ -668,7 +668,7 @@ class Job_Repository {
 	/**
 	 * Deletes the job of an attachment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return void
@@ -682,7 +682,7 @@ class Job_Repository {
 	/**
 	 * Deletes old finished jobs. Reviews and decisions of a person are kept.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $days Days to keep finished jobs.
 	 * @return int Number of deleted jobs.
@@ -708,7 +708,7 @@ class Job_Repository {
 	/**
 	 * When the queue next needs a worker.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int|null Unix time, or null when no work is waiting.
 	 */

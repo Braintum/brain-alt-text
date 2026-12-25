@@ -29,12 +29,16 @@ defined( 'ABSPATH' ) || exit;
  * configured provider for its models, and using_model_preference() falls back to
  * other models. See docs/ai-client-notes.md.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class WordPress_AI_Gateway implements AI_Gateway {
 
-	const TIMEOUT    = 60.0;
-	const MAX_TOKENS = 1024;
+	const TIMEOUT = 60.0;
+
+	/**
+	 * Limit for one answer. Models that think first count this toward the limit, and a cut off answer is still billed.
+	 */
+	const MAX_TOKENS = 4096;
 
 	/**
 	 * Response shape for models that support structured output.
@@ -55,7 +59,7 @@ class WordPress_AI_Gateway implements AI_Gateway {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Generation_Request $request Request.
 	 * @return Generation_Result|\WP_Error

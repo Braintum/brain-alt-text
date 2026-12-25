@@ -12,14 +12,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Collects what the overview shows. Uses local data only and never contacts a provider.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Overview {
 
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings         $settings Settings.
 	 * @param Job_Repository   $jobs     Job queue.
@@ -40,7 +40,7 @@ class Overview {
 	/**
 	 * Current state.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

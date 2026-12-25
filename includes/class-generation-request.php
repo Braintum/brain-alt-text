@@ -12,14 +12,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Everything that leaves the site for one image.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final readonly class Generation_Request {
 
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string         $provider_id        The approved provider.
 	 * @param string         $model_id           Exact model, or empty for the provider's first suitable model.

@@ -12,7 +12,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 /**
  * Deletes plugin-only records of the current site, when that site asked for it.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @return void
  */

@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * Problems such as rejected credentials affect every image. The worker then
  * stops until an administrator resumes it, instead of failing the whole queue.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Worker_Status {
 
@@ -24,7 +24,7 @@ class Worker_Status {
 	/**
 	 * Current status.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array{blocked_reason: string, blocked_at: int, last_success_at: int}
 	 */
@@ -43,7 +43,7 @@ class Worker_Status {
 	/**
 	 * Whether the worker must not run.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -54,7 +54,7 @@ class Worker_Status {
 	/**
 	 * Whether an administrator paused the queue. Read without a cache, because a running worker must notice it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -68,7 +68,7 @@ class Worker_Status {
 	/**
 	 * Pauses or continues the queue. A request that is already on its way still finishes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $paused Whether to pause.
 	 * @return void
@@ -83,7 +83,7 @@ class Worker_Status {
 	/**
 	 * Stops the worker.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $reason Reason code.
 	 * @return void
@@ -100,7 +100,7 @@ class Worker_Status {
 	/**
 	 * Lets the worker run again.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -118,7 +118,7 @@ class Worker_Status {
 	/**
 	 * Records a successful request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */

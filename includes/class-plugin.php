@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Connects the services to WordPress hooks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Plugin {
 
@@ -64,7 +64,7 @@ class Plugin {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function __construct() {
 		$this->settings    = new Settings();
@@ -77,7 +77,7 @@ class Plugin {
 	/**
 	 * Registers hooks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -104,7 +104,7 @@ class Plugin {
 	/**
 	 * Creates the worker with its services.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param AI_Gateway|null $gateway Gateway; the core AI Client by default.
 	 * @return Job_Worker
@@ -116,7 +116,7 @@ class Plugin {
 	/**
 	 * Creates the service for decisions about one image.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Review_Service
 	 */
@@ -127,7 +127,7 @@ class Plugin {
 	/**
 	 * Creates the queue controls.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Queue_Control
 	 */
@@ -138,7 +138,7 @@ class Plugin {
 	/**
 	 * Creates the overview for the admin page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Overview
 	 */
@@ -149,7 +149,7 @@ class Plugin {
 	/**
 	 * Registers the REST routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -160,7 +160,7 @@ class Plugin {
 	/**
 	 * Whether the current user may ask for a paid suggestion for an attachment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return bool
@@ -172,7 +172,7 @@ class Plugin {
 	/**
 	 * Whether the current user may decide about the alt text of an attachment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return bool
@@ -194,7 +194,7 @@ class Plugin {
 	/**
 	 * Queues a new upload when the site opted in. Never contacts the provider.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return void
@@ -217,7 +217,7 @@ class Plugin {
 	/**
 	 * Deletes the job of a deleted attachment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return void
@@ -233,7 +233,7 @@ class Plugin {
 	 *
 	 * Text the plugin saves for a person is not such a change.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $meta_id    Meta ID.
 	 * @param int    $post_id    Post ID.
@@ -250,7 +250,7 @@ class Plugin {
 	/**
 	 * Notices when a person saved alt text while a suggestion was open.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $meta_id    Meta ID.
 	 * @param int    $post_id    Post ID.
@@ -267,7 +267,7 @@ class Plugin {
 	/**
 	 * Notices when existing alt text is about to be deleted.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[]  $meta_ids Meta IDs.
 	 * @param int    $post_id  Post ID.
@@ -288,7 +288,7 @@ class Plugin {
 	/**
 	 * Gives the worker a new chance after an administrator saved the settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -302,7 +302,7 @@ class Plugin {
 	/**
 	 * Continues the library run from WP-Cron.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -315,7 +315,7 @@ class Plugin {
 	/**
 	 * Runs the worker from WP-Cron.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -326,7 +326,7 @@ class Plugin {
 	/**
 	 * Deletes old jobs and restores a lost worker event.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */

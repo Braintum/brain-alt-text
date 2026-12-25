@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * Consent is never accepted from submitted settings: only grant_consent()
  * records it, and changing the provider or widening the data sent revokes it.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Settings {
 
@@ -57,7 +57,7 @@ class Settings {
 	/**
 	 * Default values.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -91,7 +91,7 @@ class Settings {
 	/**
 	 * Current settings with defaults filled in.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -105,7 +105,7 @@ class Settings {
 	/**
 	 * Sanitizes and saves changed settings. Keys that are not given keep their value.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $input Unslashed settings.
 	 * @return array<string, mixed> The saved settings.
@@ -120,7 +120,7 @@ class Settings {
 	/**
 	 * Records that an administrator approved sending images to a provider. Callers check the capability.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $provider_id Provider named in the disclosure the administrator accepted.
 	 * @return bool False when that is not the provider currently selected.
@@ -143,7 +143,7 @@ class Settings {
 	/**
 	 * Withdraws consent and stops all processing.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -158,7 +158,7 @@ class Settings {
 	/**
 	 * Whether the selected provider has valid consent for the current disclosure.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -169,7 +169,7 @@ class Settings {
 	/**
 	 * Whether external AI processing is allowed right now.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -180,7 +180,7 @@ class Settings {
 	/**
 	 * Drops the cached settings, so a running worker sees changes made by other requests.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -193,7 +193,7 @@ class Settings {
 	/**
 	 * Hash of everything that influences a suggestion or its approval.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */

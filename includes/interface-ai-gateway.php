@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Sends one image to the approved provider. Callers must check consent first.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 interface AI_Gateway {
 
@@ -22,7 +22,7 @@ interface AI_Gateway {
 	 * Error data has two booleans: `retryable` (a later attempt may work) and
 	 * `attempted` (a generation request was sent and may be billed).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Generation_Request $request Request.
 	 * @return Generation_Result|\WP_Error

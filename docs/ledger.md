@@ -11,11 +11,11 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 | 3. Alt text protection on save, upload hook, job table, rate limits, cron worker | done | Uploads are queued and processed once a site has consent, `enabled` and `auto_uploads`. |
 | 4. Library scan, queue controls, settings and review screens, REST | done | Media > Brain Alt Text with the tabs Overview, Images and Settings, and a box on the attachment screen. |
 | 5. Security, concurrency, multisite and performance tests | done, except a live provider call | See "Checks of milestone 5". |
-| 6. Plugin Check, readme, privacy text, clean install, release ZIP | next | |
+| 6. Plugin Check, readme, privacy text, clean install, release ZIP | done, except the points for the owner | Version 1.0.0, not tagged or submitted. See "Checks of milestone 6" and `release.md`. |
 
 ## Test runs
 
-2026-12-25, milestone 5: 173 tests. Multisite `OK (173 tests, 1016 assertions)`; single sites 976 assertions, with the 5 multisite tests skipped. No failures on:
+2026-12-25, milestone 6: 174 tests. Multisite `OK (174 tests, 1018 assertions)`; single sites 978 assertions, with the 5 multisite tests skipped. No failures on:
 
 | WordPress | PHP |
 | --- | --- |
@@ -41,6 +41,20 @@ Found and fixed:
 - On a network, the main site could send an image file from another site's upload folder.
 - A file replaced while it was being prepared was not noticed.
 - An absurd page number in the image list caused a PHP warning.
+
+## Checks of milestone 6
+
+- **Clean install** of the 1.0.0 ZIP without an AI provider, on WordPress 7.0 with PHP 8.2.0 and WordPress 7.2 with PHP 8.5.11: the three tabs, the privacy text, deactivation and uninstall work, with nothing from the plugin in the PHP log. On PHP 7.4 and 8.1, and on WordPress 6.9, the main file shows a notice and loads nothing (checked with stand-ins for WordPress).
+- **Plugin Check** on the 1.0.0 build: no findings.
+- **Official provider plugins** (`ai-provider-for-openai` 1.3.1, `-anthropic` 1.0.6, `-google` 1.3.1) with fake keys and intercepted traffic. The answers were written by hand, so this does not show that the live services accept the requests. Each plugin contacted only its own host, and no location data, title or file name was in the request. Errors 401, 429 and 500 and cut-off answers gave safe messages.
+- **Chrome walkthrough** as in milestone 5, repeated on the 1.0.0 build: passed.
+
+Found and fixed:
+
+- The answer limit was 1024 tokens. Models that think first count this toward the limit, so it is now 4096.
+- With an empty model field, the first model in the provider's list is used, which can be an expensive one. The settings page now says so.
+- `LICENSE` named the wrong plugin.
+- `ConcurrencyTest::test_nothing_stays_queued_after_a_cancellation` failed once on a busy machine, because it canceled after a fixed 40 ms, before any image was queued. It now waits for the first queued image. 18 repetitions under load passed.
 
 ## Decisions that differ from the plan
 
@@ -72,7 +86,7 @@ Found and fixed:
 - Alt text cleared by hand *before* the plugin had a job for the image cannot be recognized as intentional.
 - Core has no unique key on post meta. A plugin that writes alt text directly to the database in the instant after the save check can still create a second row.
 
-- Developer hooks (section 7) and WP-CLI commands (P1) are not added yet.
+- Developer hooks (section 7) and WP-CLI commands (P1) are not in 1.0.0.
 - No screen reader was used to check the screens.
 - Imagick is not installed on the development machine. Metadata removal is tested with a simulated editor that keeps all metadata.
 - Without the `intl` extension, non-ASCII text cannot be checked reliably against the deny list, so it goes to review.

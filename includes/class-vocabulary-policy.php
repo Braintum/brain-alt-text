@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  * "C++" is treated as "C"; that can only over-match, which leads to review.
  * Synonyms are not detected.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Vocabulary_Policy {
 
@@ -54,7 +54,7 @@ class Vocabulary_Policy {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[] $prohibited Prohibited terms.
 	 * @param string[] $preferred  Preferred terms.
@@ -69,7 +69,7 @@ class Vocabulary_Policy {
 	/**
 	 * Creates the policy for the current settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $settings Settings.
 	 * @return self
@@ -81,7 +81,7 @@ class Vocabulary_Policy {
 	/**
 	 * Prohibited terms found in a text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text to check.
 	 * @return string[]
@@ -103,7 +103,7 @@ class Vocabulary_Policy {
 	 *
 	 * Non-ASCII text needs the intl extension: without it, the same visible word can be encoded in ways that do not match.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text to check.
 	 * @return bool
@@ -117,7 +117,7 @@ class Vocabulary_Policy {
 	/**
 	 * Prohibited terms, for the prompt.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[]
 	 */
@@ -128,7 +128,7 @@ class Vocabulary_Policy {
 	/**
 	 * Preferred terms that do not contain a prohibited term. The deny list wins.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[]
 	 */
@@ -139,7 +139,7 @@ class Vocabulary_Policy {
 	/**
 	 * Key under which two spellings of a term count as the same.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $term Term.
 	 * @return string

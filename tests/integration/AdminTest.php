@@ -172,6 +172,18 @@ class AdminTest extends TestCase {
 		$this->assertSame( array(), $this->http_requests );
 	}
 
+	public function test_privacy_text_is_suggested() {
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+		set_current_screen( 'dashboard' );
+		// Core checks for updates here, which needs the network.
+		remove_all_actions( 'admin_init' );
+		( new Admin_Page( new Settings(), new Job_Repository(), new Provider_Catalog(), new Plugin() ) )->boot();
+		do_action( 'admin_init' );
+		$parts = array_filter( \WP_Privacy_Policy_Content::get_suggested_policy_text(), static fn( $part ) => 'Brain Alt Text' === $part['plugin_name'] );
+		$this->assertCount( 1, $parts );
+		$this->assertStringContainsString( 'without camera and location data', reset( $parts )['policy_text'] );
+	}
+
 	public function test_disclosure_names_the_provider_and_what_is_sent() {
 		$this->assertStringNotContainsString( 'name="agree"', $this->page( 'settings' ) );
 		( new Settings() )->update( array( 'provider_id' => 'beta' ) );

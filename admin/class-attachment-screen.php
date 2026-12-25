@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * The suggestion is only copied into the alt text field of WordPress. The person
  * saves it with the normal Update button, so unsaved typing is never lost.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Attachment_Screen {
 
@@ -24,7 +24,7 @@ class Attachment_Screen {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings              $settings    Settings.
 	 * @param Job_Repository        $jobs        Job queue.
@@ -41,7 +41,7 @@ class Attachment_Screen {
 	/**
 	 * Registers hooks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -53,7 +53,7 @@ class Attachment_Screen {
 	/**
 	 * Adds the box to images this plugin supports.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_Post $post Attachment.
 	 * @return void
@@ -68,7 +68,7 @@ class Attachment_Screen {
 	/**
 	 * Prints the box.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_Post $post Attachment.
 	 * @return void
@@ -116,7 +116,7 @@ class Attachment_Screen {
 	/**
 	 * Saves the checkboxes with the attachment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 * @return void

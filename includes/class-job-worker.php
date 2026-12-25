@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Processes waiting jobs, one request at a time per site.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 class Job_Worker {
 
@@ -56,7 +56,7 @@ class Job_Worker {
 	/**
 	 * Constructor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Settings              $settings    Settings.
 	 * @param Job_Repository        $jobs        Job queue.
@@ -83,7 +83,7 @@ class Job_Worker {
 	/**
 	 * Processes due jobs until the queue, a limit or the time budget ends the run.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int Number of jobs handled.
 	 */

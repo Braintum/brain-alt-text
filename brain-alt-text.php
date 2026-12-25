@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Brain Alt Text
  * Description:       Suggests accessible alternative text for Media Library images, using the AI provider you connect in WordPress.
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 7.0
  * Requires PHP:      8.2
  * Author:            Braintum
@@ -10,6 +10,7 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       brain-alt-text
+ * Domain Path:       /languages
  *
  * @package BrainAltText
  */
@@ -21,7 +22,7 @@ if ( defined( 'BRAIN_ALT_TEXT_VERSION' ) ) {
 	return;
 }
 
-define( 'BRAIN_ALT_TEXT_VERSION', '0.1.0' );
+define( 'BRAIN_ALT_TEXT_VERSION', '1.0.0' );
 define( 'BRAIN_ALT_TEXT_FILE', __FILE__ );
 define( 'BRAIN_ALT_TEXT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BRAIN_ALT_TEXT_MIN_PHP', '8.2' );
@@ -30,7 +31,7 @@ define( 'BRAIN_ALT_TEXT_MIN_WP', '7.0' );
 /**
  * Whether the server meets the minimum PHP and WordPress versions.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @return bool
  */
@@ -42,7 +43,7 @@ function brain_alt_text_meets_requirements() {
 /**
  * Prints an admin notice explaining why the plugin did not load.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @return void
  */
