@@ -21,7 +21,7 @@ Each point needs the owner.
 - [ ] One live request each to Anthropic and Google. Until then both are compatible by design, not verified. Update the sentence about this in `readme.txt` afterwards.
 - [ ] Confirm the author, the WordPress.org user name under `Contributors`, and the support contact.
 - [ ] Check the names "Brain Alt Text" and "Brain" for trademarks.
-- [ ] Decide about a public repository. The CI workflow has never run on GitHub.
+- [x] Public repository: https://github.com/Braintum/brain-alt-text. CI runs lint, tests and Plugin Check on each push to `master`.
 - [ ] Try the screens once with a screen reader.
 - [ ] Approve the submission, then tag the commit `v1.0.0`.
 
