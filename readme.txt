@@ -77,7 +77,15 @@ Images with an empty alt text are left out of a library run unless you include t
 
 = Nothing happens after I start. Why? =
 
-The work runs through WP-Cron, which needs visits to your site. A waiting image says why it waits, and **Generate now** does it right away. If the work is late, the dashboard offers **Continue now**, which does the work while you keep the page open. When WP-Cron is disabled, a library run or bulk action you start also continues while its page is open. For quiet sites it is better to let your server run `wp cron event run --due-now` every minute; new uploads need this when WP-Cron is disabled. The dashboard also shows whether work is paused or stopped by a problem, and whether the daily limit is reached.
+The work runs through WP-Cron, which needs visits to your site. A waiting image says why it waits, and **Generate now** does it right away. If the work is late, the dashboard offers **Continue now**, which does the work while you keep the page open. When WP-Cron is disabled, a library run or bulk action you start also continues while its page is open. For quiet sites, or when WP-Cron is disabled, a server job is better; new uploads need it when WP-Cron is disabled. The dashboard also shows whether work is paused or stopped by a problem, and whether the daily limit is reached.
+
+= Can I run it from a server cron job, without WP-Cron? =
+
+Yes, with WP-CLI. Let your server run this every minute:
+
+`wp brain-alt-text work --path=/path/to/wordpress --quiet`
+
+If the job does not start, use the full paths of php and wp, because cron often does not know them. The settings show the complete line for your site and whether the job runs. The command processes waiting images, continues a bulk run and deletes old log entries. The approval, the limits and Pause apply as always. `wp brain-alt-text status` shows what is waiting and sends nothing.
 
 = Where do I find images without alt text? =
 

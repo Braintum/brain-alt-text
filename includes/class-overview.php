@@ -95,14 +95,14 @@ class Overview {
 	}
 
 	/**
-	 * Whether visits to this site do not start background work. A server job may still do it.
+	 * Whether nothing starts background work: WP-Cron is switched off and no server job replaces it.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
 	public static function is_cron_disabled(): bool {
-		return defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
+		return defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON && ! Server_Job::is_active();
 	}
 
 	/**

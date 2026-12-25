@@ -214,6 +214,10 @@ class Settings_Screen {
 			);
 			$this->close_card();
 
+			$this->open_card( 'server-job', __( 'Server job', 'brain-alt-text' ), __( 'Runs the background work without WP-Cron. Optional.', 'brain-alt-text' ) );
+			$this->render_server_job();
+			$this->close_card();
+
 			$this->open_card( 'text', __( 'Language and length', 'brain-alt-text' ), __( 'How the text is written.', 'brain-alt-text' ) );
 			$this->select( 'output_language', __( 'Language', 'brain-alt-text' ), $this->languages( $settings['output_language'] ) );
 			echo '<div class="bat-row">';
@@ -322,6 +326,36 @@ class Settings_Screen {
 			printf( '<p class="bat-below"><button type="button" class="button-link" id="bat-load-models">%s</button> <span id="bat-models-message" role="status"></span></p>', esc_html__( 'Refresh list', 'brain-alt-text' ) );
 		}
 		$this->connectors_link();
+	}
+
+	/**
+	 * Prints whether a server job runs, and the line that sets one up.
+	 *
+	 * @return void
+	 */
+	private function render_server_job(): void {
+		$last = Server_Job::last_run();
+		if ( Server_Job::is_active() ) {
+			$badge = array( 'good', __( 'Running', 'brain-alt-text' ) );
+		} else {
+			$badge = $last > 0 ? array( 'missing', __( 'Stopped', 'brain-alt-text' ) ) : array( 'neutral', __( 'Not set up', 'brain-alt-text' ) );
+		}
+		if ( $last > 0 ) {
+			/* translators: %s: Time span, for example "5 minutes". */
+			$text = sprintf( __( 'Last run %s ago.', 'brain-alt-text' ), human_time_diff( $last ) );
+		} else {
+			$text = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON
+				? __( 'WP-Cron is switched off on this site, so new uploads wait until you set up this job.', 'brain-alt-text' )
+				: __( 'WP-Cron does the work when someone visits the site. Set up this job if your site has few visits or WP-Cron is switched off.', 'brain-alt-text' );
+		}
+		printf( '<p><span class="bat-badge is-%s">%s</span> %s</p>', esc_attr( $badge[0] ), esc_html( $badge[1] ), esc_html( $text ) );
+		?>
+		<div class="bat-field">
+			<label class="bat-label" for="bat-crontab"><?php esc_html_e( 'Line for the crontab of your server', 'brain-alt-text' ); ?></label>
+			<textarea id="bat-crontab" class="code" rows="2" readonly aria-describedby="bat-crontab-help"><?php echo esc_textarea( Server_Job::crontab() ); ?></textarea>
+			<p class="description" id="bat-crontab-help"><?php esc_html_e( 'Needs WP-CLI on the server. Open the crontab with "crontab -e" and add this line, or enter the command in the cron section of your hosting. If the job does not start, use full paths, for example /usr/bin/php /usr/local/bin/wp instead of wp. The limits, Pause and all other settings apply as always.', 'brain-alt-text' ); ?></p>
+		</div>
+		<?php
 	}
 
 	/**

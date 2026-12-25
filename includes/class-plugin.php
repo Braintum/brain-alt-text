@@ -98,6 +98,9 @@ class Plugin {
 			( new Attachment_Screen( $this ) )->boot();
 			( new Media_Library( $this->settings, $this->jobs, $this->attachments, $this ) )->boot();
 		}
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			\WP_CLI::add_command( 'brain-alt-text', new CLI_Command( $this ) );
+		}
 		add_action( 'admin_init', array( Installer::class, 'maybe_install' ) );
 		add_filter( 'wpmu_drop_tables', array( Installer::class, 'add_site_tables' ) );
 	}
@@ -335,6 +338,38 @@ class Plugin {
 	 */
 	public function run_worker(): void {
 		$this->worker()->run();
+	}
+
+	/**
+	 * Does all background work that is due, for a server job that replaces WP-Cron.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $seconds Start no new images after this time.
+	 * @return int Number of processed images.
+	 */
+	public function work( int $seconds ): int {
+		$end = time() + $seconds;
+		Server_Job::note();
+
+		if ( (int) wp_next_scheduled( Scheduler::MAINTENANCE_HOOK ) <= time() ) {
+			$this->run_maintenance();
+			wp_clear_scheduled_hook( Scheduler::MAINTENANCE_HOOK );
+			wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', Scheduler::MAINTENANCE_HOOK );
+		}
+		$this->queue()->work_on_library( min( $seconds, Job_Worker::TIME_BUDGET ) );
+
+		// One run of the worker is short. It ends with 0 when nothing is due, a limit is reached or another worker is busy.
+		$handled = 0;
+		while ( time() < $end ) {
+			$count = $this->worker()->run();
+			if ( 0 === $count ) {
+				break;
+			}
+			$handled += $count;
+		}
+
+		return $handled;
 	}
 
 	/**

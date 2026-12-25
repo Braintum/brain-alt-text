@@ -305,8 +305,8 @@ class Admin_Page {
 						<p data-part="working-text"></p>
 						<p data-part="here" hidden><strong><?php esc_html_e( 'Keep this page open until it is done, because WP-Cron is switched off on this site.', 'brain-alt-text' ); ?></strong></p>
 						<p data-part="late" hidden>
-							<?php esc_html_e( 'The background work has not started. WP-Cron may be switched off, or the site has few visits. You can continue here, or let your server run this command every minute:', 'brain-alt-text' ); ?>
-							<code>wp cron event run --due-now</code>
+							<?php esc_html_e( 'The background work has not started. WP-Cron may be switched off, or the site has few visits. You can continue here, or set up a server job that does not need WP-Cron.', 'brain-alt-text' ); ?>
+							<a href="<?php echo esc_url( self::url( 'settings' ) ); ?>#bat-server-job"><?php esc_html_e( 'Show me how', 'brain-alt-text' ); ?></a>
 						</p>
 						<p class="bat-actions">
 							<button type="button" class="button button-primary" data-part="continue" hidden><?php esc_html_e( 'Continue now', 'brain-alt-text' ); ?></button>

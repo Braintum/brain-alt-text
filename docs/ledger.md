@@ -14,10 +14,11 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 | 6. Plugin Check, readme, privacy text, clean install, release ZIP | done, except the points for the owner | Version 1.0.0, not tagged or submitted. See "Checks of milestone 6" and `release.md`. |
 | 7. Redesign of all screens after feedback from the owner | done | See "Milestone 7". |
 | 8. Request log, and reasons for waiting images | done | See "Milestone 8". |
+| 9. WP-CLI command for a server cron job | done | See "Milestone 9". |
 
 ## Test runs
 
-2026-12-25, milestone 8: 197 tests. Multisite `OK (197 tests, 1213 assertions)`; single sites 1173 assertions, with the 5 multisite tests skipped. No failures on:
+2026-12-25, milestone 9: 202 tests. Multisite `OK (202 tests, 1247 assertions)`; single sites 1207 assertions, with the 5 multisite tests skipped. No failures on:
 
 | WordPress | PHP |
 | --- | --- |
@@ -58,6 +59,15 @@ Asked for by the owner: a log of all requests with status and use, a date filter
 Checked in headless Chrome on a WordPress 7.2 site with fake providers and 130 example entries: pages, filter, sums, cleanup after a shorter time, empty log, prices, Generate now, phone width. No JavaScript errors. The token numbers of the live services were not checked with the log. During the work `test_parallel_clicks_send_one_request` failed once on a busy machine, because the fake request took only 0.1 s and a late process came after it. It now takes 1 s; 12 of 12 repeats passed.
 
 The screenshots in `.wordpress-org/` do not show the Log tab yet.
+
+## Milestone 9: server job
+
+- `wp brain-alt-text work` does all due background work: library run, waiting images, daily cleanup. It uses the same worker, so approval, limits, Pause and the lock apply. `wp brain-alt-text status` only reads.
+- The plugin notes each run. While the job ran in the last 10 minutes, a site with `DISABLE_WP_CRON` no longer asks people to keep a page open.
+- Settings show whether the job runs, and the crontab line for the site.
+- Problems such as a pause are warnings with exit code 0, so cron does not send a mail every minute with `--quiet`. A wrong option or missing tables are errors with exit code 1.
+
+Checked on a WordPress 7.2 site without WP-Cron, with fake providers and the empty environment of cron: two commands at the same time sent 8 requests for 8 images. On the development Mac, `wp` alone does not work in cron, because cron does not find `php`; full paths do. WP-CLI 2.10 prints deprecation notices with PHP 8.5, also with `--quiet`.
 
 ## Checks of milestone 5
 
@@ -119,7 +129,7 @@ Found and fixed:
 - Alt text cleared by hand *before* the plugin had a job for the image cannot be recognized as intentional.
 - Core has no unique key on post meta. A plugin that writes alt text directly to the database in the instant after the save check can still create a second row.
 
-- Developer hooks (section 7) and WP-CLI commands (P1) are not in 1.0.0.
+- Developer hooks (section 7) are not in 1.0.0. WP-CLI has only `work` and `status` (see "Milestone 9").
 - The filter and the bulk action exist only in the list view of the Media Library, not in the grid view.
 - The Image block in the editor has no button of its own. The media popup that opens from it has one.
 - No screen reader was used to check the screens.

@@ -33,6 +33,7 @@ WordPress plugin that generates image alt text with the core AI Client. It will 
 ```bash
 composer install
 composer check    # lint and tests
+wp brain-alt-text status   # what is waiting; `work` processes it and sends images
 bin/build.sh      # dist/brain-alt-text/ and the ZIP
 WP_CORE_DIR=/path/to/wordpress vendor/bin/phpunit   # tests on another WordPress version
 ```
