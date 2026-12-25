@@ -11,13 +11,14 @@ use BrainAltText\Attachment_Repository;
 use BrainAltText\Generation_Service;
 use BrainAltText\Image_Preparer;
 use BrainAltText\Prompt_Builder;
+use BrainAltText\Rate_Limiter;
 use BrainAltText\Settings;
 use BrainAltText\WordPress_AI_Gateway;
 
 class GenerationServiceTest extends TestCase {
 
 	private function suggest( int $id ) {
-		return ( new Generation_Service( new Settings(), new Attachment_Repository(), new Image_Preparer(), new Prompt_Builder(), new WordPress_AI_Gateway() ) )->suggest( $id );
+		return ( new Generation_Service( new Settings(), new Attachment_Repository(), new Image_Preparer(), new Prompt_Builder(), new WordPress_AI_Gateway(), new Rate_Limiter( new Settings() ) ) )->suggest( $id );
 	}
 
 	public function test_no_provider_contact_without_consent() {
@@ -98,5 +99,26 @@ class GenerationServiceTest extends TestCase {
 		delete_post_meta( $id, Attachment_Repository::META_ALT );
 		add_post_meta( $id, Attachment_Repository::META_ALT, '0' );
 		$this->assertSame( 'present', $repository->alt_state( $id ) );
+	}
+
+	public function test_every_sent_request_counts_and_others_do_not() {
+		$settings = $this->approve( 'alpha', array( 'max_requests_day' => 2 ) );
+		$limiter  = new Rate_Limiter( $settings );
+		$id       = $this->attach( 'tea.jpg', $this->image(), 'image/jpeg' );
+
+		Fake_State::$configured['alpha'] = false;
+		$this->suggest( $id );
+		$this->assertSame( 0, $limiter->usage()['day'], 'Nothing was sent.' );
+
+		Fake_State::$configured['alpha'] = true;
+		Fake_State::$exception           = new \RuntimeException( 'boom' );
+		$this->suggest( $id );
+		$this->assertSame( 1, $limiter->usage()['day'], 'A failed request may be billed.' );
+
+		Fake_State::$exception = null;
+		$this->suggest( $id );
+		Fake_State::$calls = array();
+		$this->assertSame( 'brain_alt_text_limit_reached', $this->suggest( $id )->get_error_code() );
+		$this->assertSame( array(), Fake_State::$calls );
 	}
 }

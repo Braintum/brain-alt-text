@@ -67,6 +67,18 @@ class Vocabulary_Policy {
 	}
 
 	/**
+	 * Creates the policy for the current settings.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param array<string, mixed> $settings Settings.
+	 * @return self
+	 */
+	public static function from_settings( array $settings ): self {
+		return new self( $settings['prohibited_terms'], $settings['preferred_terms'], $settings['matching_mode'] );
+	}
+
+	/**
 	 * Prohibited terms found in a text.
 	 *
 	 * @since 0.1.0

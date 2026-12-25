@@ -40,3 +40,6 @@ tests_add_filter(
 
 require $brain_alt_text_tests_dir . '/includes/bootstrap.php';
 require_once __DIR__ . '/TestCase.php';
+
+// Create the tables before the first test: inside a test the suite would turn them into temporary tables.
+BrainAltText\Installer::install();

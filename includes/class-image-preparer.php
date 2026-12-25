@@ -63,6 +63,20 @@ class Image_Preparer {
 	}
 
 	/**
+	 * Hash of the attachment's current file.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return string Empty when the file is not available.
+	 */
+	public function fingerprint( int $attachment_id ): string {
+		$file = $this->resolve_file( $attachment_id );
+
+		return is_wp_error( $file ) ? '' : (string) hash_file( 'sha256', $file );
+	}
+
+	/**
 	 * Resolves the attachment to a regular file inside this site's uploads directory.
 	 *
 	 * @param int $attachment_id Attachment ID.

@@ -12,13 +12,13 @@ Suggests accessible alternative text for Media Library images, using the AI prov
 
 == Description ==
 
-This is a development version. It contains the generation engine only: there is no admin screen, and activating the plugin does nothing visible yet.
+This is a development version. It contains the generation engine and the background queue. There is no admin screen yet, so nothing can be switched on from WordPress and activating the plugin has no visible effect.
 
 == External services ==
 
-This development version has no feature that starts a request. The finished plugin will send a reduced copy of an image and your text settings to the AI provider you connect under Settings > Connectors, only after you approve that provider. The full disclosure will be added here before release.
+This development version sends nothing by default and has no screen to change that. The finished plugin will send a reduced copy of an image and your text settings to the AI provider you connect under Settings > Connectors, only after you approve that provider. The full disclosure will be added here before release.
 
 == Changelog ==
 
 = 0.1.0 =
-* Development version: generation engine.
+* Development version: generation engine and background queue.

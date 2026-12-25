@@ -50,6 +50,18 @@ class Output_Policy {
 	}
 
 	/**
+	 * Creates the policy for the current settings.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param array<string, mixed> $settings Settings.
+	 * @return self
+	 */
+	public static function from_settings( array $settings ): self {
+		return new self( Vocabulary_Policy::from_settings( $settings ), $settings['max_length'] );
+	}
+
+	/**
 	 * Turns a raw model response into a checked suggestion.
 	 *
 	 * @since 0.1.0

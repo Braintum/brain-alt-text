@@ -164,6 +164,44 @@ class Settings {
 	}
 
 	/**
+	 * Drops the cached settings, so a running worker sees changes made by other requests.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return void
+	 */
+	public function refresh(): void {
+		wp_cache_delete( self::OPTION, 'options' );
+	}
+
+	/**
+	 * Hash of everything that influences a suggestion or its approval.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return string
+	 */
+	public function fingerprint(): string {
+		$keys = array(
+			'provider_id',
+			'model_id',
+			'consent_version',
+			'consent_at',
+			'output_language',
+			'custom_instruction',
+			'brand_context',
+			'preferred_terms',
+			'prohibited_terms',
+			'matching_mode',
+			'target_length',
+			'max_length',
+			'include_title_context',
+		);
+
+		return hash( 'sha256', (string) wp_json_encode( array_intersect_key( $this->all(), array_flip( $keys ) ) ) );
+	}
+
+	/**
 	 * Merges submitted values into the current settings.
 	 *
 	 * @param array<string, mixed> $input   Unslashed input.

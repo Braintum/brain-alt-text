@@ -53,7 +53,11 @@ final class Fake_State {
 	/** @var ModelConfig|null */
 	public static ?ModelConfig $config = null;
 
+	/** @var callable|null Runs while a request is "on its way". */
+	public static $during = null;
+
 	public static function reset(): void {
+		self::$during     = null;
 		self::$calls      = array();
 		self::$configured = array(
 			'alpha' => true,
@@ -146,6 +150,9 @@ final class Fake_Model implements ModelInterface, TextGenerationModelInterface {
 		Fake_State::$calls[]  = $this->provider->getId() . ':generate:' . $this->model->getId();
 		Fake_State::$messages = $prompt;
 		Fake_State::$config   = $this->config;
+		if ( Fake_State::$during ) {
+			( Fake_State::$during )();
+		}
 		if ( Fake_State::$exception ) {
 			throw Fake_State::$exception;
 		}

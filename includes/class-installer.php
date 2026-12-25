@@ -1,0 +1,170 @@
+<?php
+/**
+ * Database schema and plugin lifecycle.
+ *
+ * @package BrainAltText
+ */
+
+namespace BrainAltText;
+
+defined( 'ABSPATH' ) || exit;
+
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- The plugin's own tables have no WordPress API, and queue state must not be cached.
+
+/**
+ * Creates the per-site tables when they are first needed.
+ *
+ * @since 0.1.0
+ */
+class Installer {
+
+	const VERSION_OPTION = 'brain_alt_text_db_version';
+	const DB_VERSION     = 1;
+
+	/**
+	 * Name of the job table of the current site.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return string
+	 */
+	public static function jobs_table(): string {
+		return $GLOBALS['wpdb']->prefix . 'brain_alt_text_jobs';
+	}
+
+	/**
+	 * Name of the one-row table with request counters and the worker lock.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return string
+	 */
+	public static function state_table(): string {
+		return $GLOBALS['wpdb']->prefix . 'brain_alt_text_state';
+	}
+
+	/**
+	 * Creates or updates the tables of the current site if needed.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return bool Whether the tables are ready.
+	 */
+	public static function maybe_install(): bool {
+		return self::DB_VERSION === (int) get_option( self::VERSION_OPTION ) || self::install();
+	}
+
+	/**
+	 * Creates or updates the tables.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return bool Whether the tables are ready.
+	 */
+	public static function install(): bool {
+		global $wpdb;
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		$jobs    = self::jobs_table();
+		$state   = self::state_table();
+		$charset = $wpdb->get_charset_collate();
+
+		dbDelta(
+			"CREATE TABLE $jobs (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  attachment_id bigint(20) unsigned NOT NULL,
+  run_id varchar(36) DEFAULT NULL,
+  source varchar(20) NOT NULL,
+  apply_mode varchar(20) NOT NULL,
+  status varchar(20) NOT NULL,
+  attempts smallint(5) unsigned NOT NULL DEFAULT 0,
+  available_at datetime NOT NULL,
+  lease_token varchar(64) DEFAULT NULL,
+  lease_until datetime DEFAULT NULL,
+  settings_fingerprint varchar(64) DEFAULT NULL,
+  source_fingerprint varchar(64) DEFAULT NULL,
+  provider_id varchar(100) DEFAULT NULL,
+  model_id varchar(200) DEFAULT NULL,
+  candidate text DEFAULT NULL,
+  reason varchar(191) DEFAULT NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  finished_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY attachment_id (attachment_id),
+  KEY status_available (status,available_at,id),
+  KEY run_status (run_id,status),
+  KEY status_lease (status,lease_until)
+) $charset;
+CREATE TABLE $state (
+  id tinyint(3) unsigned NOT NULL,
+  usage_day int(10) unsigned NOT NULL DEFAULT 0,
+  day_count int(10) unsigned NOT NULL DEFAULT 0,
+  usage_minute int(10) unsigned NOT NULL DEFAULT 0,
+  minute_count int(10) unsigned NOT NULL DEFAULT 0,
+  lock_token varchar(64) NOT NULL DEFAULT '',
+  lock_until int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (id)
+) $charset;"
+		);
+
+		$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (id) VALUES (1)', $state ) );
+
+		// Without the state row no request can be counted, so report failure and stay stopped.
+		if (
+			'1' !== $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id = 1', $state ) )
+			|| $jobs !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $jobs ) ) )
+		) {
+			return false;
+		}
+
+		update_option( self::VERSION_OPTION, self::DB_VERSION, true );
+		Scheduler::schedule_maintenance();
+
+		return true;
+	}
+
+	/**
+	 * Prepares the current site. Other sites of a network are prepared when they first need it.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return void
+	 */
+	public static function activate(): void {
+		self::install();
+		( new Scheduler( new Job_Repository() ) )->refresh();
+	}
+
+	/**
+	 * Stops scheduled work and takes the lock and running jobs away from a worker. Nothing is deleted.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return void
+	 */
+	public static function deactivate(): void {
+		Scheduler::clear();
+		if ( self::DB_VERSION === (int) get_option( self::VERSION_OPTION ) ) {
+			Worker_Lock::revoke();
+			( new Job_Repository() )->release_running();
+		}
+	}
+
+	/**
+	 * Adds the plugin's tables to those removed when a site is deleted from a network.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param string[] $tables Table names.
+	 * @return string[]
+	 */
+	public static function add_site_tables( $tables ) {
+		$tables   = (array) $tables;
+		$tables[] = self::jobs_table();
+		$tables[] = self::state_table();
+
+		return $tables;
+	}
+}

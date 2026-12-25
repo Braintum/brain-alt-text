@@ -12,7 +12,8 @@ WordPress plugin that generates image alt text with the core AI Client. It will 
 3. Never overwrite meaningful alt text automatically. Only a suggestion with status `ok` may be saved without review, and `Output_Policy::check()` must run again right before saving.
 4. All generation goes through `Generation_Service`. Do not repeat its rules elsewhere.
 5. Never store or log image data, prompts, credentials or raw provider messages.
-6. No live provider calls, pushes, submissions or releases without the owner's approval.
+6. Queue and limits: change `brain_alt_text_jobs` and `brain_alt_text_state` only with conditional updates, and check the number of changed rows. A worker needs its lock and the job's lease token for every step.
+7. No live provider calls, pushes, submissions or releases without the owner's approval.
 
 ## Code
 

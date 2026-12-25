@@ -67,3 +67,8 @@ if ( ! brain_alt_text_meets_requirements() ) {
 }
 
 require_once BRAIN_ALT_TEXT_PATH . 'includes/autoload.php';
+
+register_activation_hook( __FILE__, array( \BrainAltText\Installer::class, 'activate' ) );
+register_deactivation_hook( __FILE__, array( \BrainAltText\Installer::class, 'deactivate' ) );
+
+( new \BrainAltText\Plugin() )->boot();
