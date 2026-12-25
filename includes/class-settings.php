@@ -22,6 +22,13 @@ class Settings {
 	const OPTION = 'brain_alt_text_settings';
 
 	/**
+	 * Holds the ID of the consent that was withdrawn last.
+	 *
+	 * It is a separate option, so saving the settings at the same moment cannot bring withdrawn consent back.
+	 */
+	const REVOKED_OPTION = 'brain_alt_text_revoked';
+
+	/**
 	 * Settings schema version.
 	 */
 	const SCHEMA_VERSION = 1;
@@ -59,6 +66,7 @@ class Settings {
 			array(
 				'schema_version'             => self::SCHEMA_VERSION,
 				'enabled'                    => false,
+				'consent_id'                 => '',
 				'consent_version'            => 0,
 				'consent_at'                 => 0,
 				'consented_provider'         => '',
@@ -123,6 +131,7 @@ class Settings {
 			return false;
 		}
 
+		$settings['consent_id']         = wp_generate_uuid4();
 		$settings['consent_version']    = self::DISCLOSURE_VERSION;
 		$settings['consent_at']         = time();
 		$settings['consented_provider'] = $provider_id;
@@ -139,7 +148,11 @@ class Settings {
 	 * @return void
 	 */
 	public function revoke_consent(): void {
-		update_option( self::OPTION, self::without_consent( $this->all() ), false );
+		$settings = $this->all();
+		if ( '' !== $settings['consent_id'] ) {
+			update_option( self::REVOKED_OPTION, $settings['consent_id'], false );
+		}
+		update_option( self::OPTION, self::without_consent( $settings ), false );
 	}
 
 	/**
@@ -173,6 +186,8 @@ class Settings {
 	 */
 	public function refresh(): void {
 		wp_cache_delete( self::OPTION, 'options' );
+		wp_cache_delete( self::REVOKED_OPTION, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
 	}
 
 	/**
@@ -186,8 +201,7 @@ class Settings {
 		$keys = array(
 			'provider_id',
 			'model_id',
-			'consent_version',
-			'consent_at',
+			'consent_id',
 			'output_language',
 			'custom_instruction',
 			'brand_context',
@@ -313,7 +327,9 @@ class Settings {
 	private static function is_consented( array $settings ): bool {
 		return '' !== $settings['provider_id']
 			&& $settings['provider_id'] === $settings['consented_provider']
-			&& self::DISCLOSURE_VERSION === $settings['consent_version'];
+			&& self::DISCLOSURE_VERSION === $settings['consent_version']
+			&& '' !== $settings['consent_id']
+			&& get_option( self::REVOKED_OPTION ) !== $settings['consent_id'];
 	}
 
 	/**
@@ -324,6 +340,7 @@ class Settings {
 	 */
 	private static function without_consent( array $settings ): array {
 		$settings['enabled']            = false;
+		$settings['consent_id']         = '';
 		$settings['consent_version']    = 0;
 		$settings['consent_at']         = 0;
 		$settings['consented_provider'] = '';

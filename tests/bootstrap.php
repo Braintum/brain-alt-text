@@ -32,7 +32,7 @@ tests_add_filter(
 	static function ( $dirs ) {
 		$base = get_temp_dir() . 'brain_alt_text_test_uploads';
 		foreach ( array( 'path', 'basedir' ) as $key ) {
-			$dirs[ $key ] = str_replace( $dirs['basedir'], $base, $dirs[ $key ] );
+			$dirs[ $key ] = str_replace( WP_CONTENT_DIR . '/uploads', $base, $dirs[ $key ] );
 		}
 		return $dirs;
 	}

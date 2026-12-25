@@ -32,7 +32,7 @@ jobs:
         run: composer lint
 
   test:
-    name: Tests (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }})
+    name: Tests (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }}${{ matrix.multisite && ', multisite' || '' }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -46,6 +46,10 @@ jobs:
           - php: '8.5'
             wp: 'latest'
             wp-phpunit: '*'
+          - php: '8.5'
+            wp: 'latest'
+            wp-phpunit: '*'
+            multisite: '1'
 
     services:
       mysql:
@@ -63,6 +67,7 @@ jobs:
 
     env:
       WP_CORE_DIR: ${{ github.workspace }}/../wordpress
+      WP_MULTISITE: ${{ matrix.multisite || '0' }}
       WP_TESTS_DB_NAME: brain_alt_text_tests
       WP_TESTS_DB_USER: root
       WP_TESTS_DB_PASSWORD: root

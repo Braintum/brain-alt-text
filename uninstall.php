@@ -25,6 +25,7 @@ function brain_alt_text_uninstall_site() {
 	delete_post_meta_by_key( '_brain_alt_text_decorative' );
 	delete_post_meta_by_key( '_brain_alt_text_excluded' );
 	delete_option( 'brain_alt_text_settings' );
+	delete_option( 'brain_alt_text_revoked' );
 	delete_option( 'brain_alt_text_worker' );
 	delete_option( 'brain_alt_text_db_version' );
 

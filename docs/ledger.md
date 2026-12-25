@@ -10,12 +10,12 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 | 2. Image preparation, prompt, vocabulary, output policy, gateway, tests | done | `Generation_Service::suggest()` runs the whole pipeline and saves nothing. |
 | 3. Alt text protection on save, upload hook, job table, rate limits, cron worker | done | Uploads are queued and processed once a site has consent, `enabled` and `auto_uploads`. |
 | 4. Library scan, queue controls, settings and review screens, REST | done | Media > Brain Alt Text with the tabs Overview, Images and Settings, and a box on the attachment screen. |
-| 5. Security, concurrency, multisite and performance tests | next | |
-| 6. Plugin Check, readme, privacy text, clean install, release ZIP | open | |
+| 5. Security, concurrency, multisite and performance tests | done, except a live provider call | See "Checks of milestone 5". |
+| 6. Plugin Check, readme, privacy text, clean install, release ZIP | next | |
 
 ## Test runs
 
-2026-12-25, milestone 4, `OK (158 tests, 884 assertions)` on each of:
+2026-12-25, milestone 5: 173 tests. Multisite `OK (173 tests, 1016 assertions)`; single sites 976 assertions, with the 5 multisite tests skipped. No failures on:
 
 | WordPress | PHP |
 | --- | --- |
@@ -25,7 +25,22 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 | 7.2 | 8.5.11 |
 | 7.1.2, multisite | 8.5.11 |
 
-All providers in the tests are fakes registered in the real core registry. `ConcurrencyTest` uses six real processes. Lint is clean and Plugin Check reports no errors on the built package. Uninstall was checked with a manual script: data is kept by default, and alt text is kept always. The screens were clicked through in headless Chrome on a disposable WordPress 7.2 site with fake providers: approval, model list, library run, pause, cancel, one test image, review, marks and the attachment screen, without JavaScript or PHP errors. This walkthrough is not an automated test in the repository. The multisite run repeats the same tests; isolation between sites has no test of its own yet. The CI workflow has not run on GitHub.
+All providers in the tests are fakes registered in the real core registry. `ConcurrencyTest` uses six real processes. Lint is clean and Plugin Check reports no errors on the built package. Uninstall was checked with a manual script: data is kept by default, and alt text is kept always. The screens were clicked through in headless Chrome on a disposable WordPress 7.2 site with fake providers: approval, model list, library run, pause, cancel, one test image, review, marks and the attachment screen, without JavaScript or PHP errors. This walkthrough is not an automated test in the repository. The multisite run adds `MultisiteTest`. The CI workflow has not run on GitHub.
+
+## Checks of milestone 5
+
+Scripts for these checks ran on disposable WordPress 7.2 sites with fake providers. They are not part of the repository.
+
+- **HTTP probe**, 26 checks: anonymous, missing nonce, editor, author and subscriber are refused; forms need a nonce; odd input causes no error; direct calls of PHP files print nothing; nothing loads on the front end. With a provider that answers after 3 seconds, 6 parallel clicks sent 1 request, and 4 parallel wp-cron calls sent 5 requests for 5 images.
+- **Performance** with 100,000 posts, 100,000 images and 60,000 finished jobs on a development Mac (MySQL 5.7): overview 12 to 28 ms, image list up to 50 ms, counting all images 5.3 s in 501 steps, queueing 26,667 of them 8.4 s, slowest step 0.27 s, canceling everything 1.1 s, 55 MB peak memory.
+- **Lifecycle**: upgrade from table version 1 keeps all jobs. Uninstalling on a network removes data only on the site that chose it.
+
+Found and fixed:
+
+- Saving the settings at the same moment as withdrawing approval could bring the approval back.
+- On a network, the main site could send an image file from another site's upload folder.
+- A file replaced while it was being prepared was not noticed.
+- An absurd page number in the image list caused a PHP warning.
 
 ## Decisions that differ from the plan
 
@@ -50,6 +65,9 @@ All providers in the tests are fakes registered in the real core registry. `Conc
 - Pause stops all background work of the site, including uploads. Uploads are still queued.
 
 ## Known gaps
+
+- When the plugin is deactivated for a whole network, only the current site is cleaned up at once. A worker that is running on another site can still finish its run (up to 5 images). Leftover scheduled events do nothing.
+- When processes save alt text for the same image in the same instant, all of them may step back. The image then goes to review.
 
 - Alt text cleared by hand *before* the plugin had a job for the image cannot be recognized as intentional.
 - Core has no unique key on post meta. A plugin that writes alt text directly to the database in the instant after the save check can still create a second row.

@@ -48,6 +48,8 @@ class Image_Preparer {
 		// PNG keeps transparency; a dark logo flattened to JPEG could turn into a black box.
 		$output_type = 'image/jpeg' === $mime_type ? 'image/jpeg' : 'image/png';
 
+		// Hash first: if the file is replaced from here on, the result no longer matches it and goes to review.
+		$fingerprint = hash_file( 'sha256', $file );
 		try {
 			$bytes = $this->encode( $file, $output_type, $max_bytes );
 		} catch ( \Throwable $e ) {
@@ -56,8 +58,6 @@ class Image_Preparer {
 		if ( is_wp_error( $bytes ) ) {
 			return $bytes;
 		}
-
-		$fingerprint = hash_file( 'sha256', $file );
 
 		return $fingerprint ? new Prepared_Image( $bytes, $output_type, $fingerprint ) : $this->error( 'file_missing' );
 	}
@@ -94,6 +94,10 @@ class Image_Preparer {
 			return $this->error( 'file_missing' );
 		}
 		if ( ! str_starts_with( $path, trailingslashit( $base ) ) ) {
+			return $this->error( 'file_outside_uploads' );
+		}
+		// The uploads of the main site of a network contain the folders of all other sites.
+		if ( is_multisite() && is_main_site() && str_starts_with( $path, trailingslashit( $base ) . 'sites/' ) ) {
 			return $this->error( 'file_outside_uploads' );
 		}
 

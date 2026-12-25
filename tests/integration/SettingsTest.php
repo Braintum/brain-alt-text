@@ -106,4 +106,22 @@ class SettingsTest extends TestCase {
 		$this->assertSame( array( 'teapot' ), $saved['preferred_terms'] );
 		$this->assertArrayNotHasKey( 'endpoint', $saved );
 	}
+
+	public function test_a_save_at_the_same_moment_cannot_bring_back_withdrawn_consent() {
+		$settings = $this->approve();
+		$withdraw = static function ( $value ) use ( &$withdraw ) {
+			// Runs after the save has read the settings and before it writes them.
+			remove_filter( 'pre_update_option_' . Settings::OPTION, $withdraw );
+			( new Settings() )->revoke_consent();
+			return $value;
+		};
+		add_filter( 'pre_update_option_' . Settings::OPTION, $withdraw );
+		$settings->update( array( 'target_length' => 90 ) );
+		$this->assertFalse( $settings->has_consent() );
+		$this->assertFalse( $settings->can_process() );
+
+		$this->assertTrue( $settings->grant_consent( 'alpha' ), 'A new approval works.' );
+		$settings->update( array( 'enabled' => true ) );
+		$this->assertTrue( $settings->can_process() );
+	}
 }

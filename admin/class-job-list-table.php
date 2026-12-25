@@ -81,7 +81,8 @@ class Job_List_Table extends \WP_List_Table {
 	 */
 	public function prepare_items(): void {
 		$this->_column_headers = array( $this->get_columns(), array(), array(), 'image' );
-		$this->items           = $this->jobs->page( $this->status, $this->get_pagenum(), self::PER_PAGE );
+		$last_page             = max( 1, (int) ceil( $this->counts[ $this->status ] / self::PER_PAGE ) );
+		$this->items           = $this->jobs->page( $this->status, min( $this->get_pagenum(), $last_page ), self::PER_PAGE );
 		_prime_post_caches( array_map( 'intval', array_column( $this->items, 'attachment_id' ) ), false, true );
 		$this->set_pagination_args(
 			array(

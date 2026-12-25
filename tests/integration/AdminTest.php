@@ -221,4 +221,39 @@ class AdminTest extends TestCase {
 		$this->assertSame( '', get_post_meta( $id, Attachment_Repository::META_EXCLUDED, true ) );
 		$this->assertSame( array(), Fake_State::$calls );
 	}
+
+	public function test_image_list_needs_the_same_queries_for_any_number_of_rows() {
+		global $wpdb;
+		$this->approve();
+		$jobs    = new Job_Repository();
+		$queries = array();
+		foreach ( array( 1, 11 ) as $count ) {
+			for ( $i = 0; $i < $count; $i++ ) {
+				$id = self::factory()->attachment->create_object( "l$i.jpg", 0, array( 'post_mime_type' => 'image/jpeg' ) );
+				$jobs->finish( $jobs->begin_manual( $id, 60 ), Job_Repository::REVIEW );
+			}
+			$this->page( 'images' );
+			wp_cache_flush();
+			wp_get_current_user();
+			$before = $wpdb->num_queries;
+			$html   = $this->page( 'images' );
+			$this->assertStringContainsString( 'data-action="approve"', $html );
+			$queries[] = $wpdb->num_queries - $before;
+		}
+		$this->assertSame( $queries[0], $queries[1] );
+	}
+
+	public function test_absurd_page_numbers_show_the_last_page() {
+		$_REQUEST['paged'] = '99999999999999999999';
+		$this->assertStringContainsString( 'No images', $this->page( 'images' ) );
+		unset( $_REQUEST['paged'] );
+	}
+
+	public function test_front_end_boot_costs_no_queries() {
+		global $wpdb;
+		$this->approve();
+		$before = $wpdb->num_queries;
+		( new Plugin() )->boot();
+		$this->assertSame( $before, $wpdb->num_queries );
+	}
 }
