@@ -55,6 +55,13 @@ class Plugin {
 	private Scheduler $scheduler;
 
 	/**
+	 * Library run.
+	 *
+	 * @var Library_Run
+	 */
+	private Library_Run $run;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.1.0
@@ -64,6 +71,7 @@ class Plugin {
 		$this->jobs        = new Job_Repository();
 		$this->attachments = new Attachment_Repository();
 		$this->scheduler   = new Scheduler( $this->jobs );
+		$this->run         = new Library_Run( $this->settings, $this->jobs, $this->attachments );
 	}
 
 	/**
@@ -78,9 +86,17 @@ class Plugin {
 		add_action( 'delete_attachment', array( $this, 'forget_attachment' ) );
 		add_action( 'update_post_meta', array( $this, 'watch_alt_update' ), 10, 4 );
 		add_action( 'delete_post_meta', array( $this, 'watch_alt_delete' ), 10, 3 );
+		add_action( 'added_post_meta', array( $this, 'watch_alt_saved' ), 10, 4 );
+		add_action( 'updated_post_meta', array( $this, 'watch_alt_saved' ), 10, 4 );
 		add_action( 'update_option_' . Settings::OPTION, array( $this, 'settings_changed' ) );
 		add_action( Scheduler::WORKER_HOOK, array( $this, 'run_worker' ) );
 		add_action( Scheduler::MAINTENANCE_HOOK, array( $this, 'run_maintenance' ) );
+		add_action( Scheduler::LIBRARY_HOOK, array( $this, 'run_library' ) );
+		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+		if ( is_admin() ) {
+			( new Admin_Page( $this->settings, $this->jobs, new Provider_Catalog(), $this ) )->boot();
+			( new Attachment_Screen( $this->settings, $this->jobs, $this->attachments, $this ) )->boot();
+		}
 		add_action( 'admin_init', array( Installer::class, 'maybe_install' ) );
 		add_filter( 'wpmu_drop_tables', array( Installer::class, 'add_site_tables' ) );
 	}
@@ -94,11 +110,85 @@ class Plugin {
 	 * @return Job_Worker
 	 */
 	public function worker( ?AI_Gateway $gateway = null ): Job_Worker {
-		$images  = new Image_Preparer();
-		$limiter = new Rate_Limiter( $this->settings );
-		$service = new Generation_Service( $this->settings, $this->attachments, $images, new Prompt_Builder(), $gateway ?? new WordPress_AI_Gateway(), $limiter );
+		return new Job_Worker( $this->settings, $this->jobs, $this->attachments, new Image_Preparer(), $this->generation( $gateway ), new Rate_Limiter( $this->settings ), new Worker_Lock(), new Worker_Status(), $this->scheduler );
+	}
 
-		return new Job_Worker( $this->settings, $this->jobs, $this->attachments, $images, $service, $limiter, new Worker_Lock(), new Worker_Status(), $this->scheduler );
+	/**
+	 * Creates the service for decisions about one image.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return Review_Service
+	 */
+	public function reviews(): Review_Service {
+		return new Review_Service( $this->settings, $this->jobs, $this->attachments, new Image_Preparer(), $this->generation() );
+	}
+
+	/**
+	 * Creates the queue controls.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return Queue_Control
+	 */
+	public function queue(): Queue_Control {
+		return new Queue_Control( $this->settings, $this->jobs, $this->run, new Worker_Status(), $this->scheduler );
+	}
+
+	/**
+	 * Creates the overview for the admin page.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return Overview
+	 */
+	public function overview(): Overview {
+		return new Overview( $this->settings, $this->jobs, $this->run, new Rate_Limiter( $this->settings ), new Worker_Status(), new Provider_Catalog() );
+	}
+
+	/**
+	 * Registers the REST routes.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return void
+	 */
+	public function register_routes(): void {
+		( new REST_Controller( $this->settings, $this->jobs, $this->run, $this ) )->register_routes();
+	}
+
+	/**
+	 * Whether the current user may ask for a paid suggestion for an attachment.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return bool
+	 */
+	public function can_generate( int $attachment_id ): bool {
+		return self::can_decide( $attachment_id ) && ( current_user_can( 'manage_options' ) || $this->settings->all()['editors_can_generate'] );
+	}
+
+	/**
+	 * Whether the current user may decide about the alt text of an attachment.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return bool
+	 */
+	public static function can_decide( int $attachment_id ): bool {
+		return 'attachment' === get_post_type( $attachment_id ) && current_user_can( 'upload_files' ) && current_user_can( 'edit_post', $attachment_id );
+	}
+
+	/**
+	 * Creates the generation pipeline.
+	 *
+	 * @param AI_Gateway|null $gateway Gateway; the core AI Client by default.
+	 * @return Generation_Service
+	 */
+	private function generation( ?AI_Gateway $gateway = null ): Generation_Service {
+		return new Generation_Service( $this->settings, $this->attachments, new Image_Preparer(), new Prompt_Builder(), $gateway ?? new WordPress_AI_Gateway(), new Rate_Limiter( $this->settings ) );
 	}
 
 	/**
@@ -118,7 +208,8 @@ class Plugin {
 			return;
 		}
 
-		if ( $this->jobs->enqueue( (int) $attachment_id, 'upload', $settings['apply_mode'], self::UPLOAD_DELAY ) && ! ( new Worker_Status() )->is_blocked() ) {
+		$status = new Worker_Status();
+		if ( $this->jobs->enqueue( (int) $attachment_id, 'upload', $settings['apply_mode'], self::UPLOAD_DELAY ) && ! $status->is_blocked() && ! $status->is_paused() ) {
 			$this->scheduler->schedule_at( time() + self::UPLOAD_DELAY );
 		}
 	}
@@ -132,7 +223,7 @@ class Plugin {
 	 * @return void
 	 */
 	public function forget_attachment( $attachment_id ): void {
-		if ( $this->is_installed() ) {
+		if ( Installer::is_installed() ) {
 			$this->jobs->delete( (int) $attachment_id );
 		}
 	}
@@ -140,7 +231,7 @@ class Plugin {
 	/**
 	 * Notices when existing alt text is about to be replaced or emptied.
 	 *
-	 * The worker itself only writes where no text exists, so every such change comes from outside.
+	 * Text the plugin saves for a person is not such a change.
 	 *
 	 * @since 0.1.0
 	 *
@@ -151,8 +242,25 @@ class Plugin {
 	 * @return void
 	 */
 	public function watch_alt_update( $meta_id, $post_id, $meta_key, $meta_value ): void {
-		if ( Attachment_Repository::META_ALT === $meta_key && $this->is_installed() && ! $this->attachments->is_missing_alt( (int) $post_id ) ) {
+		if ( Attachment_Repository::META_ALT === $meta_key && ! Attachment_Repository::is_saving() && Installer::is_installed() && ! $this->attachments->is_missing_alt( (int) $post_id ) ) {
 			$this->jobs->note_manual_change( (int) $post_id, Attachment_Repository::is_blank( $meta_value ) );
+		}
+	}
+
+	/**
+	 * Notices when a person saved alt text while a suggestion was open.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int    $meta_id    Meta ID.
+	 * @param int    $post_id    Post ID.
+	 * @param string $meta_key   Meta key.
+	 * @param mixed  $meta_value Saved value.
+	 * @return void
+	 */
+	public function watch_alt_saved( $meta_id, $post_id, $meta_key, $meta_value ): void {
+		if ( Attachment_Repository::META_ALT === $meta_key && ! Attachment_Repository::is_saving() && is_string( $meta_value ) && ! Attachment_Repository::is_blank( $meta_value ) && Installer::is_installed() ) {
+			$this->jobs->note_saved_text( (int) $post_id, $meta_value );
 		}
 	}
 
@@ -185,15 +293,22 @@ class Plugin {
 	 * @return void
 	 */
 	public function settings_changed(): void {
-		if ( ! $this->is_installed() ) {
-			return;
+		if ( Installer::is_installed() ) {
+			( new Worker_Status() )->resume();
+			$this->queue()->wake();
 		}
+	}
 
-		( new Worker_Status() )->resume();
-		if ( $this->settings->can_process() ) {
-			$this->scheduler->refresh();
-		} else {
-			wp_clear_scheduled_hook( Scheduler::WORKER_HOOK );
+	/**
+	 * Continues the library run from WP-Cron.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return void
+	 */
+	public function run_library(): void {
+		if ( Installer::maybe_install() ) {
+			$this->queue()->work_on_library( Job_Worker::TIME_BUDGET );
 		}
 	}
 
@@ -216,22 +331,13 @@ class Plugin {
 	 * @return void
 	 */
 	public function run_maintenance(): void {
-		if ( ! $this->is_installed() ) {
+		if ( ! Installer::is_installed() ) {
 			return;
 		}
 
 		$this->jobs->purge( self::RETENTION_DAYS );
-		if ( $this->settings->can_process() && ! ( new Worker_Status() )->is_blocked() && ! wp_next_scheduled( Scheduler::WORKER_HOOK ) ) {
-			$this->scheduler->refresh();
+		if ( ! wp_next_scheduled( Scheduler::WORKER_HOOK ) || ! wp_next_scheduled( Scheduler::LIBRARY_HOOK ) ) {
+			$this->queue()->wake();
 		}
-	}
-
-	/**
-	 * Whether the tables of this site exist.
-	 *
-	 * @return bool
-	 */
-	private function is_installed(): bool {
-		return Installer::DB_VERSION === (int) get_option( Installer::VERSION_OPTION );
 	}
 }

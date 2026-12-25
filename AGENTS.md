@@ -10,14 +10,16 @@ WordPress plugin that generates image alt text with the core AI Client. It will 
 1. No contact with a provider, including model lists and support checks, before `Settings::can_process()` is true.
 2. Only the approved provider is ever contacted. Bind a model before any support check.
 3. Never overwrite meaningful alt text automatically. Only a suggestion with status `ok` may be saved without review, and `Output_Policy::check()` must run again right before saving.
-4. All generation goes through `Generation_Service`. Do not repeat its rules elsewhere.
+4. All generation goes through `Generation_Service`, and every decision of a person about one image through `Review_Service`. Do not repeat their rules elsewhere.
 5. Never store or log image data, prompts, credentials or raw provider messages.
 6. Queue and limits: change `brain_alt_text_jobs` and `brain_alt_text_state` only with conditional updates, and check the number of changed rows. A worker needs its lock and the job's lease token for every step.
-7. No live provider calls, pushes, submissions or releases without the owner's approval.
+7. Site-wide actions need `manage_options`. Actions on one image go through `Plugin::can_decide()` or `Plugin::can_generate()`. No route accepts a prompt, provider, model, path or URL.
+8. Opening an admin page never contacts a provider and never starts work.
+9. No live provider calls, pushes, submissions or releases without the owner's approval.
 
 ## Code
 
-- Namespace `BrainAltText`, files `includes/class-*.php` and `includes/interface-*.php`, loaded by `includes/autoload.php`. No runtime Composer dependencies.
+- Namespace `BrainAltText`, files `includes/class-*.php` and `includes/interface-*.php`, loaded by `includes/autoload.php`. Screens and REST routes are in `admin/`, the script and styles in `assets/` (plain JavaScript, no build step). No runtime Composer dependencies.
 - Prefix for options, hooks and tables: `brain_alt_text_`. Meta keys: `_brain_alt_text_*`. Text domain: `brain-alt-text`.
 - WordPress Coding Standards, PHP 8.2 syntax at most, WordPress 7.0 APIs at most.
 

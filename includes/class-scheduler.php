@@ -18,6 +18,7 @@ class Scheduler {
 
 	const WORKER_HOOK      = 'brain_alt_text_worker';
 	const MAINTENANCE_HOOK = 'brain_alt_text_maintenance';
+	const LIBRARY_HOOK     = 'brain_alt_text_library';
 
 	/**
 	 * Constructor.
@@ -66,6 +67,19 @@ class Scheduler {
 	}
 
 	/**
+	 * Schedules the next part of a library scan, for the case that nobody keeps the page open.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return void
+	 */
+	public function schedule_library(): void {
+		if ( ! wp_next_scheduled( self::LIBRARY_HOOK ) ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::LIBRARY_HOOK );
+		}
+	}
+
+	/**
 	 * Schedules the daily cleanup.
 	 *
 	 * @since 0.1.0
@@ -88,5 +102,6 @@ class Scheduler {
 	public static function clear(): void {
 		wp_clear_scheduled_hook( self::WORKER_HOOK );
 		wp_clear_scheduled_hook( self::MAINTENANCE_HOOK );
+		wp_clear_scheduled_hook( self::LIBRARY_HOOK );
 	}
 }

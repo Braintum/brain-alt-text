@@ -1,0 +1,114 @@
+<?php
+/**
+ * State of the site for the admin page.
+ *
+ * @package BrainAltText
+ */
+
+namespace BrainAltText;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Collects what the overview shows. Uses local data only and never contacts a provider.
+ *
+ * @since 0.1.0
+ */
+class Overview {
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param Settings         $settings Settings.
+	 * @param Job_Repository   $jobs     Job queue.
+	 * @param Library_Run      $run      Library run.
+	 * @param Rate_Limiter     $limiter  Request limits.
+	 * @param Worker_Status    $status   Worker status.
+	 * @param Provider_Catalog $catalog  Providers.
+	 */
+	public function __construct(
+		private Settings $settings,
+		private Job_Repository $jobs,
+		private Library_Run $run,
+		private Rate_Limiter $limiter,
+		private Worker_Status $status,
+		private Provider_Catalog $catalog
+	) {}
+
+	/**
+	 * Current state.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function get(): array {
+		$settings = $this->settings->all();
+		$run      = $this->run->get();
+		$counts   = $this->jobs->counts();
+		$worker   = $this->status->get();
+		$paused   = $this->status->is_paused();
+		$allowed  = $this->settings->can_process();
+		$queued   = '' === $run['id'] ? 0 : $this->jobs->count_run( $run['id'] );
+		$waiting  = $counts[ Job_Repository::QUEUED ] + $counts[ Job_Repository::RETRY_WAIT ];
+		$moving   = $allowed && ! $paused && '' === $worker['blocked_reason'];
+
+		return array(
+			'allowed'  => $allowed,
+			'provider' => '' === $settings['provider_id'] ? '' : $this->catalog->name( $settings['provider_id'] ),
+			'uploads'  => $settings['auto_uploads'],
+			'review'   => 'review_all' === $settings['apply_mode'],
+			'paused'   => $paused,
+			'blocked'  => '' === $worker['blocked_reason'] ? '' : Labels::reason( $worker['blocked_reason'] ),
+			'counts'   => array(
+				'waiting'   => $waiting,
+				'running'   => $counts[ Job_Repository::RUNNING ],
+				'review'    => $counts[ Job_Repository::REVIEW ],
+				'succeeded' => $counts[ Job_Repository::SUCCEEDED ],
+				'failed'    => $counts[ Job_Repository::FAILED ],
+				'skipped'   => $counts[ Job_Repository::SKIPPED ],
+				'canceled'  => $counts[ Job_Repository::CANCELED ],
+			),
+			'usage'    => $this->limiter->usage()['day'],
+			'limit'    => $settings['max_requests_day'],
+			'limited'  => $this->limiter->usage()['day'] >= $settings['max_requests_day'],
+			'maxRun'   => $settings['max_images_run'],
+			'run'      => array(
+				'id'           => $run['id'],
+				'phase'        => $run['phase'],
+				'includeBlank' => $run['include_blank'],
+				'percent'      => $run['high_water'] > 0 ? min( 100, (int) floor( 100 * $run['cursor'] / $run['high_water'] ) ) : 100,
+				'counts'       => $run['counts'],
+				'queued'       => $queued,
+				'left'         => max( 0, $run['counts']['candidates'] - $queued ),
+			),
+			'last'     => $worker['last_success_at'] ? $this->ago( $worker['last_success_at'] ) : '',
+			'late'     => $moving && $waiting > 0 && $this->is_late(),
+			'busy'     => Library_Run::SCANNING === $run['phase'] || ( $allowed && Library_Run::QUEUEING === $run['phase'] ) || ( $moving && $waiting + $counts[ Job_Repository::RUNNING ] > 0 ),
+		);
+	}
+
+	/**
+	 * Whether WP-Cron should have started the worker a while ago.
+	 *
+	 * @return bool
+	 */
+	private function is_late(): bool {
+		$next = wp_next_scheduled( Scheduler::WORKER_HOOK );
+
+		return false === $next || $next < time() - 5 * MINUTE_IN_SECONDS;
+	}
+
+	/**
+	 * Time since a moment.
+	 *
+	 * @param int $time Unix time.
+	 * @return string
+	 */
+	private function ago( int $time ): string {
+		/* translators: %s: Time span, for example "5 minutes". */
+		return sprintf( __( '%s ago', 'brain-alt-text' ), human_time_diff( $time ) );
+	}
+}

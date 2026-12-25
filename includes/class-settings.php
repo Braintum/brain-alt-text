@@ -73,6 +73,7 @@ class Settings {
 				'prohibited_terms'           => array(),
 				'matching_mode'              => Vocabulary_Policy::MODE_WORDS,
 				'include_title_context'      => false,
+				'editors_can_generate'       => false,
 				'preserve_data_on_uninstall' => true,
 			),
 			array_map( static fn( array $limits ): int => $limits[0], self::INTEGERS )
@@ -212,7 +213,7 @@ class Settings {
 		$settings                   = $current;
 		$settings['schema_version'] = self::SCHEMA_VERSION;
 
-		foreach ( array( 'enabled', 'auto_uploads', 'include_title_context', 'preserve_data_on_uninstall' ) as $key ) {
+		foreach ( array( 'enabled', 'auto_uploads', 'include_title_context', 'editors_can_generate', 'preserve_data_on_uninstall' ) as $key ) {
 			if ( array_key_exists( $key, $input ) ) {
 				$settings[ $key ] = is_scalar( $input[ $key ] ) && rest_sanitize_boolean( $input[ $key ] );
 			}

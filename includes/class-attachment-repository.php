@@ -20,6 +20,13 @@ class Attachment_Repository {
 	const META_DECORATIVE = '_brain_alt_text_decorative';
 	const META_EXCLUDED   = '_brain_alt_text_excluded';
 
+	/**
+	 * Whether the plugin itself is saving alt text right now.
+	 *
+	 * @var bool
+	 */
+	private static bool $saving = false;
+
 	const ALT_ABSENT    = 'absent';
 	const ALT_BLANK     = 'blank';
 	const ALT_PRESENT   = 'present';
@@ -116,9 +123,72 @@ class Attachment_Repository {
 	 * @return bool False when someone else wrote alt text first or the save failed.
 	 */
 	public function fill_missing_alt( int $attachment_id, string $alt ): bool {
+		$rows = $this->read_alt_rows( $attachment_id );
+		if ( array() !== $rows && ! self::is_blank( $rows[0]->meta_value ) ) {
+			return false;
+		}
+
+		return $this->save_alt( $attachment_id, $alt, $rows );
+	}
+
+	/**
+	 * Saves text a person approved, if the alt text is still the one that person saw.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int    $attachment_id Attachment ID.
+	 * @param string $alt           Checked plain text, unslashed.
+	 * @param string $expected      Alt text shown to the person; empty for none.
+	 * @return bool False when the alt text changed or the save failed.
+	 */
+	public function save_approved_alt( int $attachment_id, string $alt, string $expected ): bool {
+		$rows = $this->read_alt_rows( $attachment_id );
+		if ( count( $rows ) > 1 || ( $rows[0]->meta_value ?? '' ) !== $expected ) {
+			return false;
+		}
+
+		return ( array() !== $rows && $alt === $expected ) || $this->save_alt( $attachment_id, $alt, $rows );
+	}
+
+	/**
+	 * Whether the plugin itself is saving alt text right now, so hooks can tell it from a person.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return bool
+	 */
+	public static function is_saving(): bool {
+		return self::$saving;
+	}
+
+	/**
+	 * Writes alt text if the stored rows are still the given ones.
+	 *
+	 * @param int      $attachment_id Attachment ID.
+	 * @param string   $alt           Checked plain text, unslashed.
+	 * @param object[] $rows          Rows read before.
+	 * @return bool
+	 */
+	private function save_alt( int $attachment_id, string $alt, array $rows ): bool {
+		self::$saving = true;
+		try {
+			return $this->write_alt( $attachment_id, $alt, $rows );
+		} finally {
+			self::$saving = false;
+		}
+	}
+
+	/**
+	 * Does the work of save_alt().
+	 *
+	 * @param int      $attachment_id Attachment ID.
+	 * @param string   $alt           Checked plain text, unslashed.
+	 * @param object[] $rows          Rows read before.
+	 * @return bool
+	 */
+	private function write_alt( int $attachment_id, string $alt, array $rows ): bool {
 		global $wpdb;
 
-		$rows = $this->read_alt_rows( $attachment_id );
 		if ( array() === $rows ) {
 			$meta_id = add_post_meta( $attachment_id, self::META_ALT, wp_slash( $alt ), true );
 			if ( ! $meta_id ) {
@@ -133,7 +203,7 @@ class Attachment_Repository {
 			return false;
 		}
 
-		if ( 1 !== count( $rows ) || ! self::is_blank( $rows[0]->meta_value ) ) {
+		if ( 1 !== count( $rows ) ) {
 			return false;
 		}
 

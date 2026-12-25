@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 class Installer {
 
 	const VERSION_OPTION = 'brain_alt_text_db_version';
-	const DB_VERSION     = 1;
+	const DB_VERSION     = 2;
 
 	/**
 	 * Name of the job table of the current site.
@@ -33,7 +33,7 @@ class Installer {
 	}
 
 	/**
-	 * Name of the one-row table with request counters and the worker lock.
+	 * Name of the one-row table with request counters, the worker lock, the pause switch and the library run.
 	 *
 	 * @since 0.1.0
 	 *
@@ -44,6 +44,17 @@ class Installer {
 	}
 
 	/**
+	 * Whether the tables of the current site exist in the current version.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return bool
+	 */
+	public static function is_installed(): bool {
+		return self::DB_VERSION === (int) get_option( self::VERSION_OPTION );
+	}
+
+	/**
 	 * Creates or updates the tables of the current site if needed.
 	 *
 	 * @since 0.1.0
@@ -51,7 +62,7 @@ class Installer {
 	 * @return bool Whether the tables are ready.
 	 */
 	public static function maybe_install(): bool {
-		return self::DB_VERSION === (int) get_option( self::VERSION_OPTION ) || self::install();
+		return self::is_installed() || self::install();
 	}
 
 	/**
@@ -105,6 +116,9 @@ CREATE TABLE $state (
   minute_count int(10) unsigned NOT NULL DEFAULT 0,
   lock_token varchar(64) NOT NULL DEFAULT '',
   lock_until int(10) unsigned NOT NULL DEFAULT 0,
+  paused_at int(10) unsigned NOT NULL DEFAULT 0,
+  run_version int(10) unsigned NOT NULL DEFAULT 0,
+  run_data text DEFAULT NULL,
   PRIMARY KEY  (id)
 ) $charset;"
 		);
@@ -134,7 +148,7 @@ CREATE TABLE $state (
 	 */
 	public static function activate(): void {
 		self::install();
-		( new Scheduler( new Job_Repository() ) )->refresh();
+		( new Plugin() )->queue()->wake();
 	}
 
 	/**
@@ -146,7 +160,7 @@ CREATE TABLE $state (
 	 */
 	public static function deactivate(): void {
 		Scheduler::clear();
-		if ( self::DB_VERSION === (int) get_option( self::VERSION_OPTION ) ) {
+		if ( self::is_installed() ) {
 			Worker_Lock::revoke();
 			( new Job_Repository() )->release_running();
 		}

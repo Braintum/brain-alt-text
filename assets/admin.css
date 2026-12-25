@@ -1,0 +1,48 @@
+/* The button styles of WordPress would otherwise show hidden buttons. */
+.brain-alt-text [hidden],
+#brain-alt-text-box [hidden] {
+	display: none !important;
+}
+
+.brain-alt-text-counts {
+	max-width: 30em;
+	margin: 1em 0;
+}
+
+.brain-alt-text-counts td {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+}
+
+.brain-alt-text progress {
+	width: 100%;
+	max-width: 30em;
+}
+
+.brain-alt-text-prompt {
+	max-width: 60em;
+	padding: 1em;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	white-space: pre-wrap;
+}
+
+.brain-alt-text .column-image img {
+	float: inline-start;
+	width: 60px;
+	height: 60px;
+	margin-inline-end: 10px;
+	object-fit: cover;
+}
+
+.brain-alt-text .column-suggestion {
+	width: 30%;
+}
+
+.brain-alt-text .column-suggestion textarea {
+	width: 100%;
+}
+
+.brain-alt-text-actions .button {
+	margin: 0 0 4px;
+}

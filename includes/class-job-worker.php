@@ -131,14 +131,14 @@ class Job_Worker {
 	}
 
 	/**
-	 * Whether processing is approved, enabled and not stopped by a site problem.
+	 * Whether processing is approved, enabled and neither paused nor stopped by a site problem.
 	 *
 	 * @return bool
 	 */
 	private function may_run(): bool {
 		$this->settings->refresh();
 
-		return $this->settings->can_process() && ! $this->status->is_blocked();
+		return $this->settings->can_process() && ! $this->status->is_blocked() && ! $this->status->is_paused();
 	}
 
 	/**

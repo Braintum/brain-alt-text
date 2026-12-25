@@ -17,10 +17,12 @@ spl_autoload_register(
 
 		// Interfaces are named interface-ai-gateway.php for AI_Gateway.
 		foreach ( array( 'class', 'interface' ) as $type ) {
-			$file = __DIR__ . '/' . $type . '-' . $slug . '.php';
-			if ( is_file( $file ) ) {
-				require_once $file;
-				return;
+			foreach ( array( 'includes', 'admin' ) as $directory ) {
+				$file = dirname( __DIR__ ) . '/' . $directory . '/' . $type . '-' . $slug . '.php';
+				if ( is_file( $file ) ) {
+					require_once $file;
+					return;
+				}
 			}
 		}
 	}

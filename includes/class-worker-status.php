@@ -52,6 +52,35 @@ class Worker_Status {
 	}
 
 	/**
+	 * Whether an administrator paused the queue. Read without a cache, because a running worker must notice it.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return bool
+	 */
+	public function is_paused(): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The plugin's own table; see above.
+		return '0' !== $wpdb->get_var( $wpdb->prepare( 'SELECT paused_at FROM %i WHERE id = 1', Installer::state_table() ) );
+	}
+
+	/**
+	 * Pauses or continues the queue. A request that is already on its way still finishes.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param bool $paused Whether to pause.
+	 * @return void
+	 */
+	public function set_paused( bool $paused ): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The plugin's own table.
+		$wpdb->update( Installer::state_table(), array( 'paused_at' => $paused ? time() : 0 ), array( 'id' => 1 ) );
+	}
+
+	/**
 	 * Stops the worker.
 	 *
 	 * @since 0.1.0
