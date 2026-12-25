@@ -89,7 +89,7 @@ class Overview {
 			),
 			'last'     => $worker['last_success_at'] ? $this->ago( $worker['last_success_at'] ) : '',
 			'cron'     => ! self::is_cron_disabled(),
-			'late'     => $moving && $waiting > 0 && $this->is_late(),
+			'late'     => $moving && $waiting > 0 && self::is_late(),
 			'busy'     => Library_Run::SCANNING === $run['phase'] || ( $allowed && Library_Run::QUEUEING === $run['phase'] ) || ( $moving && $waiting + $counts[ Job_Repository::RUNNING ] > 0 ),
 		);
 	}
@@ -110,10 +110,40 @@ class Overview {
 	 *
 	 * @return bool
 	 */
-	private function is_late(): bool {
+	private static function is_late(): bool {
 		$next = wp_next_scheduled( Scheduler::WORKER_HOOK );
 
 		return false === $next || $next < time() - ( self::is_cron_disabled() ? 2 : 5 ) * MINUTE_IN_SECONDS;
+	}
+
+	/**
+	 * Why waiting images are not processed right now.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string Empty when they are just waiting for their turn.
+	 */
+	public function delay(): string {
+		$worker = $this->status->get();
+		if ( ! $this->settings->can_process() ) {
+			return Labels::reason( 'no_consent' );
+		}
+		if ( '' !== $worker['blocked_reason'] ) {
+			return Labels::reason( $worker['blocked_reason'] );
+		}
+		if ( $this->status->is_paused() ) {
+			return __( 'Background work is paused.', 'brain-alt-text' );
+		}
+		if ( $this->limiter->usage()['day'] >= $this->settings->all()['max_requests_day'] ) {
+			return __( 'The daily limit is reached. Work continues by itself after midnight UTC.', 'brain-alt-text' );
+		}
+		if ( self::is_late() ) {
+			return self::is_cron_disabled()
+				? __( 'Background work does not start, because WP-Cron is switched off on this site.', 'brain-alt-text' )
+				: __( 'Background work has not started. It needs visits to this site.', 'brain-alt-text' );
+		}
+
+		return '';
 	}
 
 	/**

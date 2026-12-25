@@ -20,7 +20,9 @@ interface AI_Gateway {
 	 * Generates a response using only the provider named in the request.
 	 *
 	 * Error data has two booleans: `retryable` (a later attempt may work) and
-	 * `attempted` (a generation request was sent and may be billed).
+	 * `attempted` (a generation request was sent and may be billed). When the
+	 * provider answered but the answer cannot be used, `usage` holds its input
+	 * and output tokens.
 	 *
 	 * @since 1.0.0
 	 *

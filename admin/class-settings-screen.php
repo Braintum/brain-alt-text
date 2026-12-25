@@ -64,11 +64,15 @@ class Settings_Screen {
 		}
 
 		$had_consent = $this->settings->has_consent();
+		$had_prices  = '' !== $this->settings->all()['price_input'] . $this->settings->all()['price_output'];
 		$saved       = $this->settings->update( $input );
 
 		$this->add_notice( __( 'Settings saved.', 'brain-alt-text' ), 'success' );
 		if ( $had_consent && ! $this->settings->has_consent() ) {
 			$this->add_notice( __( 'Processing is off, because you changed the provider or what is sent. Approve it again here.', 'brain-alt-text' ), 'warning' );
+		}
+		if ( $had_prices && '' === $saved['price_input'] . $saved['price_output'] && '' !== ( $input['price_input'] ?? '' ) . ( $input['price_output'] ?? '' ) ) {
+			$this->add_notice( __( 'The prices were removed, because you chose another model. Enter the new ones to keep estimating the cost.', 'brain-alt-text' ), 'warning' );
 		}
 		foreach ( $this->adjusted_fields( $input, $saved ) as $label ) {
 			/* translators: %s: Name of a setting. */
@@ -246,6 +250,15 @@ class Settings_Screen {
 			$this->number( 'max_images_run', __( 'Images per bulk run', 'brain-alt-text' ), __( 'You can continue with the rest afterwards.', 'brain-alt-text' ), __( 'images', 'brain-alt-text' ) );
 			$this->close_card();
 
+			$this->open_card( 'log', __( 'Request log', 'brain-alt-text' ), __( 'What is kept about each request, and what it costs.', 'brain-alt-text' ) );
+			$this->number( 'log_days', __( 'Delete entries after', 'brain-alt-text' ), __( 'Older entries are deleted automatically. Enter 0 to keep them until you empty the log.', 'brain-alt-text' ), __( 'days', 'brain-alt-text' ) );
+			echo '<div class="bat-row">';
+			$this->price( 'price_input', __( 'Price of 1 million input tokens', 'brain-alt-text' ), __( 'From the price list of your provider.', 'brain-alt-text' ) );
+			$this->price( 'price_output', __( 'Price of 1 million output tokens', 'brain-alt-text' ), __( 'Leave both empty if you do not need an estimate.', 'brain-alt-text' ) );
+			echo '</div>';
+			echo '<p class="description bat-below">' . esc_html__( 'With both prices, the log estimates the cost of new requests. Your provider does not send the real cost, so its bill can differ. Changing the model removes the prices.', 'brain-alt-text' ) . '</p>';
+			$this->close_card();
+
 			$this->open_card( 'advanced', __( 'Advanced', 'brain-alt-text' ), __( 'The defaults fit most sites.', 'brain-alt-text' ) );
 			list( , $min, $max ) = Settings::INTEGERS['max_input_bytes'];
 			?>
@@ -258,7 +271,7 @@ class Settings_Screen {
 					$this->number_field( 'max_input_kb', __( 'Largest image copy', 'brain-alt-text' ), intdiv( $settings['max_input_bytes'], KB_IN_BYTES ), intdiv( $min, KB_IN_BYTES ), intdiv( $max, KB_IN_BYTES ), __( 'Limits the reduced copy that is sent, not your uploads.', 'brain-alt-text' ), 'KB' );
 					echo '</div>';
 					$this->toggle( 'include_title_context', __( 'Also send the title of the image', 'brain-alt-text' ), __( 'Sends more data, so you have to approve the provider again.', 'brain-alt-text' ) );
-					$this->toggle( 'preserve_data_on_uninstall', __( 'Keep plugin data when the plugin is deleted', 'brain-alt-text' ), __( 'Settings, history and marks. Alt text always stays in the Media Library.', 'brain-alt-text' ) );
+					$this->toggle( 'preserve_data_on_uninstall', __( 'Keep plugin data when the plugin is deleted', 'brain-alt-text' ), __( 'Settings, history, the log and marks. Alt text always stays in the Media Library.', 'brain-alt-text' ) );
 					?>
 					<div class="bat-field">
 						<p class="bat-label"><?php esc_html_e( 'Instructions sent with each image', 'brain-alt-text' ); ?></p>
@@ -616,6 +629,24 @@ class Settings_Screen {
 	}
 
 	/**
+	 * Prints a field for a price in dollars.
+	 *
+	 * @param string $key   Setting.
+	 * @param string $label Label.
+	 * @param string $help  Help text.
+	 * @return void
+	 */
+	private function price( string $key, string $label, string $help ): void {
+		printf(
+			'<div class="bat-field"><label class="bat-label" for="bat-%1$s">%2$s</label><span class="bat-number">$ <input type="number" id="bat-%1$s" name="settings[%1$s]" value="%3$s" min="0" max="10000" step="any" aria-describedby="bat-%1$s-help"></span><p class="description" id="bat-%1$s-help">%4$s</p></div>',
+			esc_attr( $key ),
+			esc_html( $label ),
+			esc_attr( $this->settings->all()[ $key ] ),
+			esc_html( $help )
+		);
+	}
+
+	/**
 	 * Prints a multiline field.
 	 *
 	 * @param string $key         Setting.
@@ -656,6 +687,7 @@ class Settings_Screen {
 			'max_images_run'      => __( 'Images per bulk run', 'brain-alt-text' ),
 			'max_attempts'        => __( 'Attempts per image', 'brain-alt-text' ),
 			'max_input_bytes'     => __( 'Largest image copy', 'brain-alt-text' ),
+			'log_days'            => __( 'Delete entries after', 'brain-alt-text' ),
 		);
 
 		return array_filter(

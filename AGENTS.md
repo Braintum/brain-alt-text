@@ -20,6 +20,7 @@ WordPress plugin that generates image alt text with the core AI Client. It will 
 
 10. The control for one image exists once, in `assets/control.js`. Its state comes from `Image_State`. If something is not possible, it says why instead of disappearing.
 11. `Coverage` holds the only definition of "missing alt text". The dashboard and the Media Library filter both use it.
+12. Every request that leaves the site gets one row in `Request_Log`, written before it is sent. Requests that were not sent get none. A problem with the log never stops a request.
 
 ## Code
 

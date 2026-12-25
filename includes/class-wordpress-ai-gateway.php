@@ -190,15 +190,35 @@ class WordPress_AI_Gateway implements AI_Gateway {
 			return $this->error( 'provider_mismatch', false, true );
 		}
 
+		$usage         = $this->usage( $result );
 		$finish_reason = $result->getCandidates()[0]->getFinishReason();
 		if ( $finish_reason->isContentFilter() ) {
-			return $this->error( 'refused', false, true );
+			return $this->error( 'refused', false, true, $usage );
 		}
 		if ( $finish_reason->isLength() ) {
-			return $this->error( 'incomplete_response', false, true );
+			return $this->error( 'incomplete_response', false, true, $usage );
 		}
 
-		return new Generation_Result( $result->toText(), $provider_id, $result->getModelMetadata()->getId() );
+		return new Generation_Result( $result->toText(), $provider_id, $result->getModelMetadata()->getId(), ...$usage );
+	}
+
+	/**
+	 * Reads the used tokens.
+	 *
+	 * Some providers count thinking as part of the answer and some only in the total. The total without the request
+	 * covers both.
+	 *
+	 * @param GenerativeAiResult $result SDK result.
+	 * @return array{int|null, int|null} Input and output tokens, or null when the provider did not report them.
+	 */
+	private function usage( GenerativeAiResult $result ): array {
+		$usage = $result->getTokenUsage();
+		$input = $usage->getPromptTokens();
+		if ( $input <= 0 ) {
+			return array( null, null );
+		}
+
+		return array( $input, max( 0, $usage->getCompletionTokens(), $usage->getTotalTokens() - $input ) );
 	}
 
 	/**
@@ -238,9 +258,10 @@ class WordPress_AI_Gateway implements AI_Gateway {
 	 * @param string $reason    Reason code.
 	 * @param bool   $retryable Whether a later attempt may work.
 	 * @param bool   $attempted Whether a generation request was sent and may be billed.
+	 * @param array  $usage     Input and output tokens of an answer that cannot be used.
 	 * @return \WP_Error
 	 */
-	private function error( string $reason, bool $retryable = false, bool $attempted = false ): \WP_Error {
+	private function error( string $reason, bool $retryable = false, bool $attempted = false, array $usage = array() ): \WP_Error {
 		$messages = array(
 			'ai_blocked'              => __( 'AI requests are blocked on this site.', 'brain-alt-text' ),
 			'provider_unavailable'    => __( 'The approved AI provider is not available. Check Settings > Connectors.', 'brain-alt-text' ),
@@ -260,7 +281,7 @@ class WordPress_AI_Gateway implements AI_Gateway {
 			array(
 				'retryable' => $retryable,
 				'attempted' => $attempted,
-			)
+			) + ( array() === $usage ? array() : array( 'usage' => $usage ) )
 		);
 	}
 }

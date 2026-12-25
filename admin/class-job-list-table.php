@@ -53,10 +53,11 @@ class Job_List_Table extends \WP_List_Table {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Job_Repository   $jobs    Job queue.
-	 * @param Provider_Catalog $catalog Providers.
+	 * @param Job_Repository   $jobs         Job queue.
+	 * @param Provider_Catalog $catalog      Providers.
+	 * @param bool             $can_generate Whether requests are allowed right now.
 	 */
-	public function __construct( private Job_Repository $jobs, Provider_Catalog $catalog ) {
+	public function __construct( private Job_Repository $jobs, Provider_Catalog $catalog, private bool $can_generate ) {
 		parent::__construct(
 			array(
 				'singular' => 'brain-alt-text-image',
@@ -123,6 +124,17 @@ class Job_List_Table extends \WP_List_Table {
 			return;
 		}
 		esc_html_e( 'No images with this status.', 'brain-alt-text' );
+	}
+
+	/**
+	 * Whether the list shows images that wait for the background work.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
+	public function shows_waiting(): bool {
+		return $this->has_items() && in_array( $this->status, array( Job_Repository::QUEUED, Job_Repository::RETRY_WAIT ), true );
 	}
 
 	/**
@@ -279,6 +291,9 @@ class Job_List_Table extends \WP_List_Table {
 			case Job_Repository::QUEUED:
 			case Job_Repository::RETRY_WAIT:
 			case Job_Repository::RUNNING:
+				if ( Job_Repository::RUNNING !== $job->status && $this->can_generate ) {
+					$buttons[] = $this->button( 'generate', __( 'Generate now', 'brain-alt-text' ) );
+				}
 				$buttons[] = $this->button( 'cancel', __( 'Cancel', 'brain-alt-text' ) );
 				$buttons[] = $this->link( 'excluded', __( 'Never send to AI', 'brain-alt-text' ) );
 				break;

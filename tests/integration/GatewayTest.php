@@ -23,14 +23,14 @@ class GatewayTest extends TestCase {
 		);
 	}
 
-	private function assert_error( string $code, bool $retryable, bool $attempted, $error ): void {
+	private function assert_error( string $code, bool $retryable, bool $attempted, $error, array $more = array() ): void {
 		$this->assertWPError( $error );
 		$this->assertSame( 'brain_alt_text_' . $code, $error->get_error_code() );
 		$this->assertSame(
 			array(
 				'retryable' => $retryable,
 				'attempted' => $attempted,
-			),
+			) + $more,
 			$error->get_error_data()
 		);
 	}
@@ -135,8 +135,8 @@ class GatewayTest extends TestCase {
 
 	public function test_refused_and_cut_off_responses_are_errors() {
 		Fake_State::$finish = 'content_filter';
-		$this->assert_error( 'refused', false, true, $this->send() );
+		$this->assert_error( 'refused', false, true, $this->send(), array( 'usage' => array( 10, 5 ) ) );
 		Fake_State::$finish = 'length';
-		$this->assert_error( 'incomplete_response', false, true, $this->send() );
+		$this->assert_error( 'incomplete_response', false, true, $this->send(), array( 'usage' => array( 10, 5 ) ) );
 	}
 }

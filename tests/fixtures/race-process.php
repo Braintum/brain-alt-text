@@ -38,8 +38,8 @@ add_filter(
 require __DIR__ . '/fake-providers.php';
 BrainAltText\Tests\Fake_State::reset();
 WordPress\AiClient\AiClient::defaultRegistry()->registerProvider( BrainAltText\Tests\Fake_Alpha::class );
-// Slow enough that the other processes arrive while a request is running.
-BrainAltText\Tests\Fake_State::$during = static fn() => usleep( 100000 );
+// Slow enough that the other processes arrive while a request is running, also on a busy machine.
+BrainAltText\Tests\Fake_State::$during = static fn() => usleep( 'suggest' === $argv[1] ? 1000000 : 100000 );
 
 $id     = (int) ( $argv[3] ?? 0 );
 $plugin = new BrainAltText\Plugin();

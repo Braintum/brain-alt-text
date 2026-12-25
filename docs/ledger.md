@@ -13,10 +13,11 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 | 5. Security, concurrency, multisite and performance tests | done | See "Checks of milestone 5". |
 | 6. Plugin Check, readme, privacy text, clean install, release ZIP | done, except the points for the owner | Version 1.0.0, not tagged or submitted. See "Checks of milestone 6" and `release.md`. |
 | 7. Redesign of all screens after feedback from the owner | done | See "Milestone 7". |
+| 8. Request log, and reasons for waiting images | done | See "Milestone 8". |
 
 ## Test runs
 
-2026-12-25, milestone 7: 185 tests. Multisite `OK (185 tests, 1094 assertions)`; single sites 1054 assertions, with the 5 multisite tests skipped. No failures on:
+2026-12-25, milestone 8: 197 tests. Multisite `OK (197 tests, 1213 assertions)`; single sites 1173 assertions, with the 5 multisite tests skipped. No failures on:
 
 | WordPress | PHP |
 | --- | --- |
@@ -43,6 +44,20 @@ The owner found the first screens hard to use and saw no way to generate alt tex
 Checked on disposable WordPress 7.2 sites in headless Chrome, with fake providers and with the official OpenAI plugin and intercepted answers: setup, approval, model list, settings, column, filter, bulk action, edit screen, popup, review, whole library run with pause and resume, and phone width. No JavaScript errors. With 100,000 images, counting the coverage takes about 0.85 s and a filtered list 0.4 to 0.9 s. Slow counts are reused for 30 seconds.
 
 **Sites without WP-Cron** (`DISABLE_WP_CRON`, as on the owner's local site): queued work never started there. A library run or bulk action now continues from the open page through `POST /queue/work`, and late work can be continued with a button on the dashboard. Lock, limits, pause and approval apply as always. Checked in Chrome on a WordPress 7.2 site with WP-Cron disabled and fake providers: opening the dashboard or a foreign link starts nothing; a late upload, a bulk action and a library run with pause and resume finish; no JavaScript errors. New uploads still need a server job or that button.
+
+## Milestone 8: request log
+
+Asked for by the owner: a log of all requests with status and use, a date filter, pages, and cleaning up by hand and automatically.
+
+- Table `brain_alt_text_log` (table version 3), one row for each request that was sent. The row is written first and completed after the answer, so an interrupted request stays visible. Requests before this version are not in it.
+- Log tab: date range, quick ranges, status, what started it, rows per page, sums for the filter, pages, Empty log.
+- Entries are deleted after 90 days (0 to 3650, 0 keeps them): by the daily cleanup, when the setting is saved, and when the tab is opened.
+- Providers report tokens, not money or credits. The cost is an estimate from prices the administrator enters. They are removed when the model changes.
+- An image that waits for the background work now says why, and has a Generate now button, in the Media Library, on the edit screen and in the Waiting list.
+
+Checked in headless Chrome on a WordPress 7.2 site with fake providers and 130 example entries: pages, filter, sums, cleanup after a shorter time, empty log, prices, Generate now, phone width. No JavaScript errors. The token numbers of the live services were not checked with the log. During the work `test_parallel_clicks_send_one_request` failed once on a busy machine, because the fake request took only 0.1 s and a late process came after it. It now takes 1 s; 12 of 12 repeats passed.
+
+The screenshots in `.wordpress-org/` do not show the Log tab yet.
 
 ## Checks of milestone 5
 

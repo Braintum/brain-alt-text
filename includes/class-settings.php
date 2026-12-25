@@ -52,6 +52,7 @@ class Settings {
 		'max_images_run'      => array( 1000, 1, 100000 ),
 		'max_attempts'        => array( 3, 1, 5 ),
 		'max_input_bytes'     => array( 2 * MB_IN_BYTES, 100 * KB_IN_BYTES, 5 * MB_IN_BYTES ),
+		'log_days'            => array( 90, 0, 3650 ),
 	);
 
 	/**
@@ -82,6 +83,8 @@ class Settings {
 				'matching_mode'              => Vocabulary_Policy::MODE_WORDS,
 				'include_title_context'      => false,
 				'editors_can_generate'       => false,
+				'price_input'                => '',
+				'price_output'               => '',
 				'preserve_data_on_uninstall' => true,
 			),
 			array_map( static fn( array $limits ): int => $limits[0], self::INTEGERS )
@@ -276,6 +279,20 @@ class Settings {
 			if ( array_key_exists( $key, $input ) ) {
 				$settings[ $key ] = $this->sanitize_terms( $input[ $key ] );
 			}
+		}
+
+		// Prices per million tokens, only used to estimate the cost in the log. An empty string means unknown.
+		foreach ( array( 'price_input', 'price_output' ) as $key ) {
+			if ( array_key_exists( $key, $input ) ) {
+				$value            = is_scalar( $input[ $key ] ) ? str_replace( ',', '.', trim( (string) $input[ $key ] ) ) : '';
+				$settings[ $key ] = is_numeric( $value ) && $value >= 0 && $value <= 10000 ? (string) round( (float) $value, 4 ) : '';
+			}
+		}
+		// A price belongs to a model, so the old one must not be used for another model.
+		$prices = static fn( array $of ): array => array( $of['price_input'], $of['price_output'] );
+		if ( array( $settings['provider_id'], $settings['model_id'] ) !== array( $current['provider_id'], $current['model_id'] ) && $prices( $settings ) === $prices( $current ) ) {
+			$settings['price_input']  = '';
+			$settings['price_output'] = '';
 		}
 
 		$scope_widened = $settings['include_title_context'] && ! $current['include_title_context'];

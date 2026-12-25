@@ -32,7 +32,7 @@ function brain_alt_text_uninstall_site() {
 
 	global $wpdb;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the plugin's own tables.
-	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i, %i', $wpdb->prefix . 'brain_alt_text_jobs', $wpdb->prefix . 'brain_alt_text_state' ) );
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i, %i, %i', $wpdb->prefix . 'brain_alt_text_jobs', $wpdb->prefix . 'brain_alt_text_state', $wpdb->prefix . 'brain_alt_text_log' ) );
 }
 
 if ( is_multisite() ) {

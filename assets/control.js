@@ -89,6 +89,8 @@
 			run( __( 'Generating…', 'brain-alt-text' ), async () => {
 				const result = await post( `/${ state.id }/generate` );
 				state.suggestion = result.alt;
+				state.busy = state.waiting = false;
+				state.note = '';
 				if ( ! result.alt ) {
 					view = 'idle';
 					say( result.notes.join( ' ' ) );
@@ -179,7 +181,8 @@
 		function idle() {
 			const parts = [];
 			const buttons = [];
-			const label = state.alt.trim() ? __( 'Generate new', 'brain-alt-text' ) : __( 'Generate', 'brain-alt-text' );
+			const possible = state.can && ( ! state.busy || state.waiting );
+			const label = state.waiting ? __( 'Generate now', 'brain-alt-text' ) : state.alt.trim() ? __( 'Generate new', 'brain-alt-text' ) : __( 'Generate', 'brain-alt-text' );
 
 			if ( 'list' === mode ) {
 				if ( state.alt.trim() ) {
@@ -207,8 +210,8 @@
 						target.focus();
 					} ) );
 				}
-				if ( state.can && ! state.busy ) {
-					buttons.push( button( state.suggestion ? __( 'Generate again', 'brain-alt-text' ) : __( 'Generate alt text', 'brain-alt-text' ), generate, 'button bat-generate' ) );
+				if ( possible ) {
+					buttons.push( button( state.waiting ? label : state.suggestion ? __( 'Generate again', 'brain-alt-text' ) : __( 'Generate alt text', 'brain-alt-text' ), generate, 'button bat-generate' ) );
 				}
 				if ( null !== previous ) {
 					buttons.push( button( __( 'Undo', 'brain-alt-text' ), () => {
@@ -223,8 +226,8 @@
 			} else if ( state.suggestion ) {
 				buttons.push( button( __( 'Review', 'brain-alt-text' ), () => open( state.suggestion ), 'button button-primary' ) );
 			} else {
-				if ( state.can && ! state.busy ) {
-					buttons.push( button( 'popup' === mode ? __( 'Generate alt text', 'brain-alt-text' ) : label, generate, 'button bat-generate' ) );
+				if ( possible ) {
+					buttons.push( button( 'popup' === mode && ! state.waiting ? __( 'Generate alt text', 'brain-alt-text' ) : label, generate, 'button bat-generate' ) );
 				}
 				if ( 'list' === mode && ! state.mark ) {
 					buttons.push( button( state.alt.trim() ? __( 'Edit', 'brain-alt-text' ) : __( 'Write', 'brain-alt-text' ), () => open( state.alt ), 'button-link' ) );
@@ -239,7 +242,7 @@
 
 			parts.push( buttons.length ? element( 'div', { className: 'bat-buttons' }, ...buttons ) : null );
 			// In a long list the reason would be repeated in every row, so only the places for one image show it.
-			if ( state.note && ( 'list' !== mode || ! state.link ) ) {
+			if ( state.note && ( 'list' !== mode || ! state.link || state.busy ) ) {
 				parts.push(
 					element( 'p', { className: 'bat-note' }, state.note, state.link && ' ', state.link && element( 'a', { href: state.link, textContent: __( 'Connect a provider', 'brain-alt-text' ) } ) )
 				);

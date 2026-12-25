@@ -165,7 +165,7 @@ class Job_Worker {
 
 		$alt_state   = $this->attachments->alt_state( $id );
 		$fingerprint = $this->settings->fingerprint();
-		$suggestion  = $this->service->suggest( $id );
+		$suggestion  = $this->service->suggest( $id, $job->source );
 		if ( is_wp_error( $suggestion ) ) {
 			$this->handle_error( $job, $suggestion );
 			return;

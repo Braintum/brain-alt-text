@@ -107,6 +107,8 @@
 }
 
 .bat-alert {
+	/* The links to the other lists float. */
+	clear: both;
 	margin: 0 0 20px;
 	padding: 12px 16px;
 	border-inline-start: 4px solid #dba617;
@@ -366,6 +368,120 @@ a.bat-tile:hover,
 	display: none;
 }
 
+/* Log */
+.bat-log-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px 24px;
+}
+
+.bat-log-head form {
+	margin-top: 12px;
+}
+
+.bat-filter form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px 16px;
+}
+
+.bat-filter form p {
+	margin: 0;
+}
+
+.bat-filter label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.bat-filter input,
+.bat-filter select {
+	min-height: 40px;
+	margin: 0;
+}
+
+.bat-filter-actions {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.bat-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 16px;
+}
+
+.bat-presets li {
+	margin: 0;
+}
+
+.bat-presets a {
+	display: block;
+	padding: 4px 12px;
+	border: 1px solid var(--bat-line);
+	border-radius: 14px;
+	color: #2c3338;
+	text-decoration: none;
+}
+
+.bat-presets a:hover,
+.bat-presets a[aria-current] {
+	border-color: var(--bat-accent);
+	color: var(--bat-accent);
+}
+
+.bat-presets a[aria-current] {
+	box-shadow: inset 0 0 0 1px var(--bat-accent);
+	font-weight: 600;
+}
+
+.brain-alt-text .bat-tile-link {
+	display: block;
+	margin-top: 4px;
+	color: var(--bat-accent);
+	text-decoration: underline;
+}
+
+#brain-alt-text-log td {
+	padding-block: 12px;
+}
+
+#brain-alt-text-log .column-image img {
+	width: 40px;
+	height: 40px;
+}
+
+#brain-alt-text-log .column-image {
+	width: 20%;
+}
+
+#brain-alt-text-log .column-date,
+#brain-alt-text-log .column-model {
+	width: 14%;
+}
+
+#brain-alt-text-log .column-result {
+	width: 22%;
+}
+
+#brain-alt-text-log .column-tokens {
+	width: 13%;
+}
+
+#brain-alt-text-log .column-cost {
+	width: 10%;
+}
+
+#brain-alt-text-log .column-duration {
+	width: 7%;
+}
+
 /* Settings */
 .bat-setting {
 	display: grid;
@@ -602,6 +718,21 @@ a.bat-tile:hover,
 	.brain-alt-text .column-image,
 	.brain-alt-text .column-state {
 		width: auto;
+	}
+
+	.bat-log-head form {
+		margin: 0 0 16px;
+	}
+
+	/* The status is the point of the log, so it stays visible, too. */
+	#brain-alt-text-log tr:not(.no-items) td.column-result {
+		display: block !important;
+		width: auto;
+		padding: 0 10px 12px 62px;
+	}
+
+	#brain-alt-text-log td.column-result::before {
+		display: none;
 	}
 
 	/* The text is the point of this list, so it does not wait behind the toggle of WordPress. */

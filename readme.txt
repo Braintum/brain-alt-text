@@ -24,6 +24,7 @@ Brain Alt Text helps you fill in missing alternative text for the images in your
 * Writes alt text for new uploads, if you switch this on.
 * Lets you review, edit, save or dismiss suggestions, one by one or several at once.
 * Lets you mark images as decorative, or never send them to AI.
+* Logs every request with status, tokens used and, if you enter the prices, the estimated cost.
 
 **You stay in control**
 
@@ -60,6 +61,12 @@ Any provider plugin that works with the WordPress AI Client and offers a model t
 
 The plugin is free. Your provider may bill each request, also failed ones. Expect at least one request for each image. The limits in this plugin count requests, not money, so set a spending limit with your provider as well.
 
+The Log tab shows the tokens each request used. Providers do not send the real cost. If you enter the token prices of your model in the settings, the log estimates it.
+
+= What does the log store, and for how long? =
+
+Date, image, status, model, tokens, estimated cost and duration of each request. It does not store images, instructions or generated text. Entries are deleted after 90 days. You can change this time, keep them for good, or empty the log. You can filter by date range, status and what started the request.
+
 = Will it overwrite my alt text? =
 
 Not automatically. You can replace existing text yourself, one image at a time, after you have seen the suggestion.
@@ -70,7 +77,7 @@ Images with an empty alt text are left out of a library run unless you include t
 
 = Nothing happens after I start. Why? =
 
-The work runs through WP-Cron, which needs visits to your site. If it is late, the dashboard offers **Continue now**, which does the work while you keep the page open. When WP-Cron is disabled, a library run or bulk action you start also continues while its page is open. For quiet sites it is better to let your server run `wp cron event run --due-now` every minute; new uploads need this when WP-Cron is disabled. The dashboard also shows whether work is paused or stopped by a problem, and whether the daily limit is reached.
+The work runs through WP-Cron, which needs visits to your site. A waiting image says why it waits, and **Generate now** does it right away. If the work is late, the dashboard offers **Continue now**, which does the work while you keep the page open. When WP-Cron is disabled, a library run or bulk action you start also continues while its page is open. For quiet sites it is better to let your server run `wp cron event run --due-now` every minute; new uploads need this when WP-Cron is disabled. The dashboard also shows whether work is paused or stopped by a problem, and whether the daily limit is reached.
 
 = Where do I find images without alt text? =
 
@@ -86,7 +93,7 @@ Yes. Each site has its own approval, settings, limits and queue. Network activat
 
 = What happens when I delete the plugin? =
 
-Your alt text always stays. Settings, history and marks stay too, unless you choose otherwise in the settings.
+Your alt text always stays. Settings, history, the log and marks stay too, unless you choose otherwise in the settings.
 
 == Screenshots ==
 

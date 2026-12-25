@@ -43,7 +43,7 @@ class MultisiteTest extends TestCase {
 		global $wpdb;
 		if ( self::$site ) {
 			$like = $wpdb->esc_like( $wpdb->get_blog_prefix( self::$site ) . 'brain_alt_text_' ) . '%';
-			self::assertCount( 2, $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $like ) ) );
+			self::assertCount( 3, $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $like ) ) );
 			wp_delete_site( self::$site );
 			self::assertCount( 0, $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $like ) ) );
 			self::assertTrue( Installer::install(), 'The main site keeps its tables.' );

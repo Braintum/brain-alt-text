@@ -200,7 +200,7 @@ class Plugin {
 	 * @return Generation_Service
 	 */
 	private function generation( ?AI_Gateway $gateway = null ): Generation_Service {
-		return new Generation_Service( $this->settings, $this->attachments, new Image_Preparer(), new Prompt_Builder(), $gateway ?? new WordPress_AI_Gateway(), new Rate_Limiter( $this->settings ) );
+		return new Generation_Service( $this->settings, $this->attachments, new Image_Preparer(), new Prompt_Builder(), $gateway ?? new WordPress_AI_Gateway(), new Rate_Limiter( $this->settings ), new Request_Log() );
 	}
 
 	/**
@@ -308,6 +308,8 @@ class Plugin {
 		if ( Installer::is_installed() ) {
 			( new Worker_Status() )->resume();
 			$this->queue()->wake();
+			// A shorter time to keep the log applies at once.
+			( new Request_Log() )->purge( $this->settings->all()['log_days'] );
 		}
 	}
 
@@ -336,7 +338,7 @@ class Plugin {
 	}
 
 	/**
-	 * Deletes old jobs and restores a lost worker event.
+	 * Deletes old jobs and log entries, and restores a lost worker event.
 	 *
 	 * @since 1.0.0
 	 *
@@ -348,6 +350,7 @@ class Plugin {
 		}
 
 		$this->jobs->purge( self::RETENTION_DAYS );
+		( new Request_Log() )->purge( $this->settings->all()['log_days'] );
 		if ( ! wp_next_scheduled( Scheduler::WORKER_HOOK ) || ! wp_next_scheduled( Scheduler::LIBRARY_HOOK ) ) {
 			$this->queue()->wake();
 		}

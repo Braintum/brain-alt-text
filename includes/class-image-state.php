@@ -47,9 +47,15 @@ class Image_State {
 		_prime_post_caches( $ids, false, true );
 		$jobs   = Installer::is_installed() ? $this->jobs->find_many( $ids ) : array();
 		$states = array();
+		$delay  = null;
 		foreach ( $ids as $id ) {
 			if ( Plugin::can_decide( $id ) && str_starts_with( (string) get_post_mime_type( $id ), 'image/' ) ) {
-				$states[ $id ] = $this->describe( $id, $jobs[ $id ] ?? null );
+				$job = $jobs[ $id ] ?? null;
+				if ( $job && null === $delay && self::is_waiting( $job ) ) {
+					// The same for all images, so it is looked up once.
+					$delay = $this->plugin->overview()->delay();
+				}
+				$states[ $id ] = $this->describe( $id, $job, (string) $delay );
 			}
 		}
 
@@ -57,13 +63,24 @@ class Image_State {
 	}
 
 	/**
+	 * Whether a job waits for the background work, so that a person can still generate the text right away.
+	 *
+	 * @param object $job Job.
+	 * @return bool
+	 */
+	private static function is_waiting( object $job ): bool {
+		return in_array( $job->status, array( Job_Repository::QUEUED, Job_Repository::RETRY_WAIT ), true );
+	}
+
+	/**
 	 * State of one image.
 	 *
-	 * @param int         $id  Attachment ID.
-	 * @param object|null $job Job.
+	 * @param int         $id    Attachment ID.
+	 * @param object|null $job   Job.
+	 * @param string      $delay Why waiting images are not processed right now.
 	 * @return array<string, mixed>
 	 */
-	private function describe( int $id, ?object $job ): array {
+	private function describe( int $id, ?object $job, string $delay ): array {
 		$mark = '';
 		if ( get_post_meta( $id, Attachment_Repository::META_DECORATIVE, true ) ) {
 			$mark = 'decorative';
@@ -82,6 +99,12 @@ class Image_State {
 			$link = current_user_can( 'manage_options' ) ? Admin_Page::url( 'settings' ) : '';
 		} elseif ( ! $this->plugin->can_generate( $id ) ) {
 			$note = __( 'Only administrators can generate alt text on this site.', 'brain-alt-text' );
+		} elseif ( $job && self::is_waiting( $job ) ) {
+			$note = $delay;
+			if ( '' === $note && Job_Repository::RETRY_WAIT === $status && null !== $job->reason ) {
+				/* translators: %s: Reason, a full sentence. */
+				$note = sprintf( __( '%s It is tried again soon.', 'brain-alt-text' ), Labels::reason( $job->reason ) );
+			}
 		} elseif ( Job_Repository::FAILED === $status ) {
 			$note = Labels::reason( (string) $job->reason );
 		}
@@ -92,6 +115,7 @@ class Image_State {
 			'alt'        => (string) get_post_meta( $id, Attachment_Repository::META_ALT, true ),
 			'mark'       => $mark,
 			'busy'       => in_array( $status, Job_Repository::ACTIVE, true ),
+			'waiting'    => $job && self::is_waiting( $job ),
 			'suggestion' => Job_Repository::REVIEW === $status ? (string) $job->candidate : '',
 			'can'        => '' === $mark && ! is_wp_error( $eligible ) && $this->settings->can_process() && $this->plugin->can_generate( $id ),
 			'note'       => $note,

@@ -40,6 +40,48 @@ class Labels {
 	}
 
 	/**
+	 * Result of a request in the log.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $status Status.
+	 * @return string
+	 */
+	public static function request( string $status ): string {
+		return self::requests()[ $status ] ?? $status;
+	}
+
+	/**
+	 * Results of requests.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string, string>
+	 */
+	public static function requests(): array {
+		return array(
+			Request_Log::ANSWERED => __( 'Successful', 'brain-alt-text' ),
+			Request_Log::FAILED   => __( 'Failed', 'brain-alt-text' ),
+			Request_Log::SENT     => __( 'No answer', 'brain-alt-text' ),
+		);
+	}
+
+	/**
+	 * What can start a request.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string, string>
+	 */
+	public static function sources(): array {
+		return array(
+			'manual' => __( 'Generate button', 'brain-alt-text' ),
+			'upload' => __( 'New upload', 'brain-alt-text' ),
+			'bulk'   => __( 'Bulk run', 'brain-alt-text' ),
+		);
+	}
+
+	/**
 	 * Explanation of a reason code.
 	 *
 	 * @since 1.0.0

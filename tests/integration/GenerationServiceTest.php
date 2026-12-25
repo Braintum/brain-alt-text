@@ -12,13 +12,14 @@ use BrainAltText\Generation_Service;
 use BrainAltText\Image_Preparer;
 use BrainAltText\Prompt_Builder;
 use BrainAltText\Rate_Limiter;
+use BrainAltText\Request_Log;
 use BrainAltText\Settings;
 use BrainAltText\WordPress_AI_Gateway;
 
 class GenerationServiceTest extends TestCase {
 
 	private function suggest( int $id ) {
-		return ( new Generation_Service( new Settings(), new Attachment_Repository(), new Image_Preparer(), new Prompt_Builder(), new WordPress_AI_Gateway(), new Rate_Limiter( new Settings() ) ) )->suggest( $id );
+		return ( new Generation_Service( new Settings(), new Attachment_Repository(), new Image_Preparer(), new Prompt_Builder(), new WordPress_AI_Gateway(), new Rate_Limiter( new Settings() ), new Request_Log() ) )->suggest( $id );
 	}
 
 	public function test_no_provider_contact_without_consent() {

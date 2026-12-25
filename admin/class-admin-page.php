@@ -35,6 +35,13 @@ class Admin_Page {
 	private ?Job_List_Table $table = null;
 
 	/**
+	 * Log tab, once it is prepared.
+	 *
+	 * @var Log_Screen|null
+	 */
+	private ?Log_Screen $log = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.0.0
@@ -64,6 +71,7 @@ class Admin_Page {
 		add_filter( 'plugin_action_links_' . plugin_basename( BRAIN_ALT_TEXT_FILE ), array( $this, 'action_links' ) );
 		add_action( 'admin_init', array( $this, 'add_privacy_text' ) );
 		$this->settings_screen()->boot();
+		$this->log_screen()->boot();
 	}
 
 	/**
@@ -78,7 +86,7 @@ class Admin_Page {
 			__( 'This site can use an AI service to write alternative text for images in its Media Library. This happens only if an administrator approved the service.', 'brain-alt-text' ),
 			__( 'For each image, a reduced copy without camera and location data is sent to the service, together with language and wording rules of this site. If the administrator chose so, the title of the image is sent as well. Images can show people. Names, email addresses and IP addresses of visitors are not sent.', 'brain-alt-text' ),
 			__( 'The service processes the image under its own terms and decides how long it keeps the data. [Name the service and link to its privacy policy.]', 'brain-alt-text' ),
-			__( 'This site stores the status of each processed image, the name of the service and model, and suggested text until someone reviews it. Finished entries are deleted after 30 days, except the note that someone rejected or removed a text.', 'brain-alt-text' ),
+			__( 'This site stores the status of each processed image, the name of the service and model, and suggested text until someone reviews it. Finished entries are deleted after 30 days, except the note that someone rejected or removed a text. A log lists the time, result and size of each request to the service, without the image or the text. [State how long you keep the log. The default is 90 days.]', 'brain-alt-text' ),
 		);
 		$text       = '<p class="privacy-policy-tutorial">' . esc_html__( 'Use this text if you approved an AI provider in Brain Alt Text, and complete the part in brackets.', 'brain-alt-text' ) . '</p>';
 		foreach ( $paragraphs as $paragraph ) {
@@ -93,7 +101,7 @@ class Admin_Page {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $tab  Tab: overview, images or settings.
+	 * @param string $tab  Tab: overview, images, log or settings.
 	 * @param array  $args More query arguments.
 	 * @return string
 	 */
@@ -120,7 +128,7 @@ class Admin_Page {
 	}
 
 	/**
-	 * Creates the image list before output starts, because it registers its columns with the screen.
+	 * Creates the lists before output starts, because they register their columns with the screen.
 	 *
 	 * @since 1.0.0
 	 *
@@ -128,8 +136,11 @@ class Admin_Page {
 	 */
 	public function prepare(): void {
 		if ( 'images' === $this->tab() && Installer::maybe_install() ) {
-			$this->table = new Job_List_Table( $this->jobs, $this->catalog );
+			$this->table = new Job_List_Table( $this->jobs, $this->catalog, $this->settings->can_process() );
 			$this->table->prepare_items();
+		} elseif ( 'log' === $this->tab() && Installer::maybe_install() ) {
+			$this->log = $this->log_screen();
+			$this->log->prepare();
 		}
 	}
 
@@ -186,6 +197,7 @@ class Admin_Page {
 		$tabs    = array(
 			'overview' => __( 'Dashboard', 'brain-alt-text' ),
 			'images'   => __( 'Review', 'brain-alt-text' ),
+			'log'      => __( 'Log', 'brain-alt-text' ),
 			'settings' => __( 'Settings', 'brain-alt-text' ),
 		);
 
@@ -215,6 +227,8 @@ class Admin_Page {
 			$this->settings_screen()->render();
 		} elseif ( 'images' === $current ) {
 			$this->render_images();
+		} elseif ( 'log' === $current && $this->log ) {
+			$this->log->render();
 		} else {
 			$this->render_overview();
 		}
@@ -318,7 +332,7 @@ class Admin_Page {
 				<a class="bat-tile" data-tile="succeeded" href="<?php echo esc_url( self::url( 'images', array( 'status' => Job_Repository::SUCCEEDED ) ) ); ?>"><strong data-part="succeeded"></strong> <span><?php esc_html_e( 'saved in the last 30 days', 'brain-alt-text' ); ?></span></a>
 				<div class="bat-tile" data-tile="failed"><a href="<?php echo esc_url( self::url( 'images', array( 'status' => Job_Repository::FAILED ) ) ); ?>"><strong data-part="failed"></strong> <span><?php esc_html_e( 'failed', 'brain-alt-text' ); ?></span></a>
 					<button type="button" class="button-link" data-queue="retry-failed" data-confirm="<?php esc_attr_e( 'Try all failed images again? Your provider may bill each new request.', 'brain-alt-text' ); ?>"><?php esc_html_e( 'Try again', 'brain-alt-text' ); ?></button></div>
-				<a class="bat-tile" href="<?php echo esc_url( self::url( 'settings' ) ); ?>#bat-limits"><strong data-part="usage"></strong> <span><?php esc_html_e( 'requests today', 'brain-alt-text' ); ?></span></a>
+				<a class="bat-tile" href="<?php echo esc_url( self::url( 'log' ) ); ?>"><strong data-part="usage"></strong> <span><?php esc_html_e( 'requests today', 'brain-alt-text' ); ?></span></a>
 			</section>
 
 			<section class="bat-card" aria-labelledby="bat-guide-title">
@@ -392,6 +406,10 @@ class Admin_Page {
 		}
 		echo '<div class="bat-intro"><h2>' . esc_html__( 'Review suggestions', 'brain-alt-text' ) . '</h2><p>' . esc_html__( 'Check the text, change it if needed, then save it. Nothing on this page is used on your site until you save it.', 'brain-alt-text' ) . '</p></div>';
 		$this->table->views();
+		$delay = $this->table->shows_waiting() ? $this->plugin->overview()->delay() : '';
+		if ( '' !== $delay ) {
+			printf( '<div class="bat-alert">%s <a href="%s">%s</a></div>', esc_html( $delay ), esc_url( self::url() ), esc_html__( 'Open the dashboard', 'brain-alt-text' ) );
+		}
 		echo '<div id="brain-alt-text-images">';
 		$this->table->display();
 		echo '</div>';
@@ -406,7 +424,7 @@ class Admin_Page {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selects what is shown and changes nothing.
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
 
-		return in_array( $tab, array( 'images', 'settings' ), true ) ? $tab : 'overview';
+		return in_array( $tab, array( 'images', 'log', 'settings' ), true ) ? $tab : 'overview';
 	}
 
 	/**
@@ -416,5 +434,14 @@ class Admin_Page {
 	 */
 	private function settings_screen(): Settings_Screen {
 		return new Settings_Screen( $this->settings, $this->catalog );
+	}
+
+	/**
+	 * Log tab.
+	 *
+	 * @return Log_Screen
+	 */
+	private function log_screen(): Log_Screen {
+		return new Log_Screen( $this->settings, $this->catalog, new Request_Log() );
 	}
 }

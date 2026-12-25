@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 class Installer {
 
 	const VERSION_OPTION = 'brain_alt_text_db_version';
-	const DB_VERSION     = 2;
+	const DB_VERSION     = 3;
 
 	/**
 	 * Name of the job table of the current site.
@@ -41,6 +41,17 @@ class Installer {
 	 */
 	public static function state_table(): string {
 		return $GLOBALS['wpdb']->prefix . 'brain_alt_text_state';
+	}
+
+	/**
+	 * Name of the table with one row for each request to the provider.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
+	public static function log_table(): string {
+		return $GLOBALS['wpdb']->prefix . 'brain_alt_text_log';
 	}
 
 	/**
@@ -79,6 +90,7 @@ class Installer {
 
 		$jobs    = self::jobs_table();
 		$state   = self::state_table();
+		$log     = self::log_table();
 		$charset = $wpdb->get_charset_collate();
 
 		dbDelta(
@@ -120,6 +132,22 @@ CREATE TABLE $state (
   run_version int(10) unsigned NOT NULL DEFAULT 0,
   run_data text DEFAULT NULL,
   PRIMARY KEY  (id)
+) $charset;
+CREATE TABLE $log (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  created_at datetime NOT NULL,
+  attachment_id bigint(20) unsigned NOT NULL,
+  source varchar(20) NOT NULL,
+  provider_id varchar(100) NOT NULL,
+  model_id varchar(200) NOT NULL,
+  status varchar(20) NOT NULL,
+  reason varchar(191) DEFAULT NULL,
+  input_tokens int(10) unsigned DEFAULT NULL,
+  output_tokens int(10) unsigned DEFAULT NULL,
+  cost bigint(20) unsigned DEFAULT NULL,
+  duration int(10) unsigned DEFAULT NULL,
+  PRIMARY KEY  (id),
+  KEY created_at (created_at)
 ) $charset;"
 		);
 
@@ -129,6 +157,7 @@ CREATE TABLE $state (
 		if (
 			'1' !== $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id = 1', $state ) )
 			|| $jobs !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $jobs ) ) )
+			|| $log !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $log ) ) )
 		) {
 			return false;
 		}
@@ -178,6 +207,7 @@ CREATE TABLE $state (
 		$tables   = (array) $tables;
 		$tables[] = self::jobs_table();
 		$tables[] = self::state_table();
+		$tables[] = self::log_table();
 
 		return $tables;
 	}

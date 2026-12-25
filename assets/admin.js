@@ -333,14 +333,14 @@
 			message.textContent = 'generate' === action ? __( 'Generating…', 'brain-alt-text' ) : __( 'Saving…', 'brain-alt-text' );
 			try {
 				const result = await ( requests[ action ] || ( () => post( path + action ) ) )();
-				if ( 'generate' === action ) {
+				if ( 'generate' === action && field ) {
 					field.value = result.alt;
 					message.textContent = [ __( 'New suggestion.', 'brain-alt-text' ), ...result.notes ].join( ' ' );
 					buttons.forEach( ( item ) => ( item.disabled = false ) );
 					button.focus();
 					return;
 				}
-				message.textContent = result.message;
+				message.textContent = 'generate' === action ? __( 'The suggestion is ready under "Needs review".', 'brain-alt-text' ) : result.message;
 				buttons.forEach( ( item ) => item.remove() );
 				row.querySelectorAll( '.bat-pick' ).forEach( ( item ) => item.remove() );
 				root.dispatchEvent( new Event( 'change' ) );
@@ -441,6 +441,14 @@
 		}
 	}
 
+	function clearLog( form ) {
+		form.addEventListener( 'submit', ( event ) => {
+			if ( ! confirmed( form.querySelector( 'button' ) ) ) {
+				event.preventDefault();
+			}
+		} );
+	}
+
 	function approval( form ) {
 		const provider = document.getElementById( 'bat-provider' );
 		provider.addEventListener( 'change', () => {
@@ -489,6 +497,7 @@
 		start( 'brain-alt-text-overview', dashboard );
 		start( 'brain-alt-text-images', review );
 		start( 'bat-settings', settings );
+		start( 'bat-clear-log', clearLog );
 		start( 'bat-approve', approval );
 	} );
 } )( window.wp );
