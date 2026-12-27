@@ -342,8 +342,8 @@ class Media_Library {
 	 */
 	public static function enqueue_control(): void {
 		$url = plugin_dir_url( BRAIN_ALT_TEXT_FILE );
-		wp_enqueue_style( 'brain-alt-text-control', $url . 'assets/control.css', array(), BRAIN_ALT_TEXT_VERSION );
-		wp_enqueue_script( 'brain-alt-text-control', $url . 'assets/control.js', array( 'wp-api-fetch', 'wp-i18n', 'wp-a11y' ), BRAIN_ALT_TEXT_VERSION, array( 'in_footer' => true ) );
+		wp_enqueue_style( 'brain-alt-text-control', $url . 'assets/control.css', array(), Plugin::asset_version( 'control.css' ) );
+		wp_enqueue_script( 'brain-alt-text-control', $url . 'assets/control.js', array( 'wp-api-fetch', 'wp-i18n', 'wp-a11y' ), Plugin::asset_version( 'control.js' ), array( 'in_footer' => true ) );
 		wp_set_script_translations( 'brain-alt-text-control', 'brain-alt-text' );
 	}
 

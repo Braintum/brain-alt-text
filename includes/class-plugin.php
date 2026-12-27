@@ -390,4 +390,16 @@ class Plugin {
 			$this->queue()->wake();
 		}
 	}
+
+	/**
+	 * Version of a script or stylesheet. It changes with the file, so browsers never keep an old copy.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $file File name in the assets folder.
+	 * @return string
+	 */
+	public static function asset_version( string $file ): string {
+		return BRAIN_ALT_TEXT_VERSION . '-' . (int) filemtime( BRAIN_ALT_TEXT_PATH . 'assets/' . $file );
+	}
 }

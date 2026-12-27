@@ -39,6 +39,8 @@ All providers in the tests are fakes registered in the real core registry. `Conc
 
 203 tests, no failures: WordPress 7.0 with PHP 8.3.35 and WordPress 7.2 with PHP 8.5.11 (1221 assertions, 5 multisite tests skipped), WordPress 7.1.2 multisite with PHP 8.3.35 (1261 assertions). Checked in headless Chrome on a disposable WordPress 7.2 site: logo, tab, copy button with and without the clipboard API, phone width, no JavaScript errors.
 
+Afterwards the version of each script and stylesheet was tied to its file time (`Plugin::asset_version()`), because a browser could keep the old stylesheet and show the logo above the title. 204 tests on the same three setups, no failures (1222 assertions, multisite 1262).
+
 ## Milestone 7: redesign
 
 The owner found the first screens hard to use and saw no way to generate alt text on the image edit page. The cause of the second point was a bug: 670 of 693 images on that site are stored as `image/jpg`, not `image/jpeg`. The plugin treated them as unsupported and showed nothing.

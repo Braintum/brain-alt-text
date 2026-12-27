@@ -175,9 +175,9 @@ class Admin_Page {
 		}
 
 		$url = plugin_dir_url( BRAIN_ALT_TEXT_FILE );
-		wp_enqueue_style( 'brain-alt-text-control', $url . 'assets/control.css', array(), BRAIN_ALT_TEXT_VERSION );
-		wp_enqueue_style( 'brain-alt-text-admin', $url . 'assets/admin.css', array( 'brain-alt-text-control' ), BRAIN_ALT_TEXT_VERSION );
-		wp_enqueue_script( 'brain-alt-text-admin', $url . 'assets/admin.js', array( 'wp-api-fetch', 'wp-i18n', 'wp-a11y' ), BRAIN_ALT_TEXT_VERSION, array( 'in_footer' => true ) );
+		wp_enqueue_style( 'brain-alt-text-control', $url . 'assets/control.css', array(), Plugin::asset_version( 'control.css' ) );
+		wp_enqueue_style( 'brain-alt-text-admin', $url . 'assets/admin.css', array( 'brain-alt-text-control' ), Plugin::asset_version( 'admin.css' ) );
+		wp_enqueue_script( 'brain-alt-text-admin', $url . 'assets/admin.js', array( 'wp-api-fetch', 'wp-i18n', 'wp-a11y' ), Plugin::asset_version( 'admin.js' ), array( 'in_footer' => true ) );
 		wp_set_script_translations( 'brain-alt-text-admin', 'brain-alt-text' );
 		if ( 'overview' === $this->tab() ) {
 			$status = Installer::maybe_install() ? $this->plugin->overview()->get() : null;

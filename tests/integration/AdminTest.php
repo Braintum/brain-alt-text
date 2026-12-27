@@ -275,6 +275,11 @@ class AdminTest extends TestCase {
 		$this->assertFalse( wp_style_is( 'brain-alt-text-admin' ) );
 	}
 
+	public function test_asset_version_changes_with_the_file() {
+		$time = filemtime( BRAIN_ALT_TEXT_PATH . 'assets/admin.css' );
+		$this->assertSame( BRAIN_ALT_TEXT_VERSION . '-' . $time, Plugin::asset_version( 'admin.css' ) );
+	}
+
 	public function test_attachment_screen_says_why_generating_is_not_possible() {
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
 		$plugin = new Plugin();
