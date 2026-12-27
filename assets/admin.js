@@ -1,5 +1,5 @@
 /**
- * Dashboard, review list and settings of Brain Alt Text.
+ * Dashboard, review list, settings and support of Brain Alt Text.
  *
  * Plain JavaScript without a build step. All text goes into the page with
  * textContent, never as HTML.
@@ -449,6 +449,25 @@
 		} );
 	}
 
+	function support( root ) {
+		const field = root.querySelector( 'textarea' );
+		const message = root.querySelector( '[role="status"]' );
+		root.querySelector( 'button' ).addEventListener( 'click', async () => {
+			let copied = false;
+			try {
+				await navigator.clipboard.writeText( field.value );
+				copied = true;
+			} catch ( error ) {
+				// Browsers offer the clipboard on HTTPS only. The older way needs a selection.
+				field.select();
+				copied = document.execCommand( 'copy' );
+			}
+			message.textContent = copied
+				? __( 'Copied. Paste it into your message.', 'brain-alt-text' )
+				: __( 'Select the text and copy it yourself.', 'brain-alt-text' );
+		} );
+	}
+
 	function approval( form ) {
 		const provider = document.getElementById( 'bat-provider' );
 		provider.addEventListener( 'change', () => {
@@ -499,5 +518,6 @@
 		start( 'bat-settings', settings );
 		start( 'bat-clear-log', clearLog );
 		start( 'bat-approve', approval );
+		start( 'bat-support-details', support );
 	} );
 } )( window.wp );

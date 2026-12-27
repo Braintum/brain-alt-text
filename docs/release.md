@@ -19,7 +19,9 @@ Each point needs the owner.
 
 - [x] One live request to OpenAI (see the ledger).
 - [ ] One live request each to Anthropic and Google. Until then both are compatible by design, not verified. Update the sentence about this in `readme.txt` afterwards.
-- [ ] Confirm the author, the WordPress.org user name under `Contributors`, and the support contact.
+- [x] Support contact: https://www.braintum.com/support/ and support@braintum.com.
+- [ ] Confirm the author and the WordPress.org user name under `Contributors`.
+- [ ] Take the screenshots again. They do not show the logo, the Log tab and the Support tab.
 - [ ] Check the names "Brain Alt Text" and "Brain" for trademarks.
 - [x] Public repository: https://github.com/Braintum/brain-alt-text. CI runs lint, tests and Plugin Check on each push to `master`.
 - [ ] Try the screens once with a screen reader.

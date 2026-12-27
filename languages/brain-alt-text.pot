@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Brain Alt Text 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wt\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/brain-alt-text\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T22:19:31+00:00\n"
+"POT-Creation-Date: 2026-12-27T19:46:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
 "X-Domain: brain-alt-text\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: brain-alt-text.php
 #: admin/class-admin-page.php:126
-#: admin/class-admin-page.php:206
+#: admin/class-admin-page.php:207
 msgid "Brain Alt Text"
 msgstr ""
 
@@ -74,241 +74,245 @@ msgstr ""
 msgid "Log"
 msgstr ""
 
-#: admin/class-admin-page.php:211
+#: admin/class-admin-page.php:202
+msgid "Support"
+msgstr ""
+
+#: admin/class-admin-page.php:212
 msgid "Sections"
 msgstr ""
 
-#: admin/class-admin-page.php:225
+#: admin/class-admin-page.php:226
 #: admin/class-rest-controller.php:480
 msgid "The database tables of Brain Alt Text could not be created."
 msgstr ""
 
-#: admin/class-admin-page.php:246
+#: admin/class-admin-page.php:264
 msgid "Not connected"
 msgstr ""
 
-#: admin/class-admin-page.php:250
+#: admin/class-admin-page.php:268
 msgid "Switched off"
 msgstr ""
 
-#: admin/class-admin-page.php:256
+#: admin/class-admin-page.php:274
 msgid "AI provider:"
 msgstr ""
 
-#: admin/class-admin-page.php:271
+#: admin/class-admin-page.php:289
 msgid "This page needs JavaScript."
 msgstr ""
 
-#: admin/class-admin-page.php:279
+#: admin/class-admin-page.php:297
 msgid "Alt text coverage"
 msgstr ""
 
-#: admin/class-admin-page.php:285
+#: admin/class-admin-page.php:303
 msgid "have alt text"
 msgstr ""
 
-#: admin/class-admin-page.php:286
+#: admin/class-admin-page.php:304
 msgid "are missing it"
 msgstr ""
 
-#: admin/class-admin-page.php:287
+#: admin/class-admin-page.php:305
 msgid "need none"
 msgstr ""
 
-#: admin/class-admin-page.php:297
+#: admin/class-admin-page.php:315
 #: admin/class-media-library.php:208
 msgid "Generate missing alt text"
 msgstr ""
 
-#: admin/class-admin-page.php:298
+#: admin/class-admin-page.php:316
 msgid "Choose images myself"
 msgstr ""
 
-#: admin/class-admin-page.php:300
+#: admin/class-admin-page.php:318
 msgid "You see the number of images first. Nothing is sent until you confirm."
 msgstr ""
 
-#: admin/class-admin-page.php:304
+#: admin/class-admin-page.php:322
 msgid "Progress"
 msgstr ""
 
-#: admin/class-admin-page.php:306
+#: admin/class-admin-page.php:324
 #: admin/class-media-library.php:290
 msgid "Keep this page open until it is done, because WP-Cron is switched off on this site."
 msgstr ""
 
-#: admin/class-admin-page.php:308
+#: admin/class-admin-page.php:326
 msgid "The background work has not started. WP-Cron may be switched off, or the site has few visits. You can continue here, or set up a server job that does not need WP-Cron."
 msgstr ""
 
-#: admin/class-admin-page.php:309
+#: admin/class-admin-page.php:327
 msgid "Show me how"
 msgstr ""
 
-#: admin/class-admin-page.php:312
+#: admin/class-admin-page.php:330
 msgid "Continue now"
 msgstr ""
 
-#: admin/class-admin-page.php:313
+#: admin/class-admin-page.php:331
 msgid "Pause"
 msgstr ""
 
-#: admin/class-admin-page.php:314
+#: admin/class-admin-page.php:332
 msgid "Resume"
 msgstr ""
 
-#: admin/class-admin-page.php:315
+#: admin/class-admin-page.php:333
 msgid "Stop and remove all waiting images? A request that is already on its way may still be billed."
 msgstr ""
 
-#: admin/class-admin-page.php:315
+#: admin/class-admin-page.php:333
 msgid "Stop"
 msgstr ""
 
-#: admin/class-admin-page.php:324
+#: admin/class-admin-page.php:342
 msgid "Not now"
 msgstr ""
 
-#: admin/class-admin-page.php:330
+#: admin/class-admin-page.php:348
 msgid "Activity"
 msgstr ""
 
-#: admin/class-admin-page.php:331
+#: admin/class-admin-page.php:349
 msgid "suggestions to review"
 msgstr ""
 
-#: admin/class-admin-page.php:332
+#: admin/class-admin-page.php:350
 msgid "saved in the last 30 days"
 msgstr ""
 
-#: admin/class-admin-page.php:333
+#: admin/class-admin-page.php:351
 #: admin/class-log-screen.php:256
 msgid "failed"
 msgstr ""
 
-#: admin/class-admin-page.php:334
+#: admin/class-admin-page.php:352
 msgid "Try all failed images again? Your provider may bill each new request."
 msgstr ""
 
-#: admin/class-admin-page.php:334
+#: admin/class-admin-page.php:352
 #: admin/class-job-list-table.php:286
 #: admin/class-job-list-table.php:309
 #: assets/control.js:170
 msgid "Try again"
 msgstr ""
 
-#: admin/class-admin-page.php:335
+#: admin/class-admin-page.php:353
 msgid "requests today"
 msgstr ""
 
-#: admin/class-admin-page.php:339
+#: admin/class-admin-page.php:357
 msgid "Where you can generate alt text"
 msgstr ""
 
-#: admin/class-admin-page.php:341
+#: admin/class-admin-page.php:359
 msgid "One image"
 msgstr ""
 
-#: admin/class-admin-page.php:341
+#: admin/class-admin-page.php:359
 msgid "Open it in the Media Library. The Generate button is below the alternative text field."
 msgstr ""
 
-#: admin/class-admin-page.php:342
+#: admin/class-admin-page.php:360
 msgid "Some images"
 msgstr ""
 
 #. translators: %s: Link "list of images without alt text".
-#: admin/class-admin-page.php:346
+#: admin/class-admin-page.php:364
 msgid "Use the Alt text column in the %s. To do several at once, tick them and choose the bulk action."
 msgstr ""
 
-#: admin/class-admin-page.php:347
+#: admin/class-admin-page.php:365
 msgid "list of images without alt text"
 msgstr ""
 
-#: admin/class-admin-page.php:351
+#: admin/class-admin-page.php:369
 msgid "All images"
 msgstr ""
 
-#: admin/class-admin-page.php:351
+#: admin/class-admin-page.php:369
 msgid "Use the button at the top of this page."
 msgstr ""
 
-#: admin/class-admin-page.php:352
+#: admin/class-admin-page.php:370
 msgid "New uploads"
 msgstr ""
 
-#: admin/class-admin-page.php:354
+#: admin/class-admin-page.php:372
 #: admin/class-log-screen.php:162
 msgid "Change"
 msgstr ""
 
-#: admin/class-admin-page.php:371
+#: admin/class-admin-page.php:389
 msgid "Add an AI provider"
 msgstr ""
 
-#: admin/class-admin-page.php:371
+#: admin/class-admin-page.php:389
 msgid "Install one under Settings > Connectors and enter your API key there."
 msgstr ""
 
-#: admin/class-admin-page.php:371
+#: admin/class-admin-page.php:389
 #: admin/class-settings-screen.php:467
 msgid "Open Connectors"
 msgstr ""
 
-#: admin/class-admin-page.php:372
+#: admin/class-admin-page.php:390
 msgid "Approve it for this site"
 msgstr ""
 
-#: admin/class-admin-page.php:372
+#: admin/class-admin-page.php:390
 msgid "Read what is sent and to whom, then agree. Nothing leaves your site before that."
 msgstr ""
 
-#: admin/class-admin-page.php:372
+#: admin/class-admin-page.php:390
 msgid "Choose and approve"
 msgstr ""
 
-#: admin/class-admin-page.php:373
+#: admin/class-admin-page.php:391
 msgid "Switch processing on"
 msgstr ""
 
-#: admin/class-admin-page.php:373
+#: admin/class-admin-page.php:391
 msgid "Generate your first alt text"
 msgstr ""
 
-#: admin/class-admin-page.php:373
+#: admin/class-admin-page.php:391
 msgid "The provider is approved, but processing is switched off."
 msgstr ""
 
-#: admin/class-admin-page.php:373
+#: admin/class-admin-page.php:391
 msgid "Start with one image, then do the whole library."
 msgstr ""
 
-#: admin/class-admin-page.php:373
+#: admin/class-admin-page.php:391
 msgid "Open settings"
 msgstr ""
 
-#: admin/class-admin-page.php:377
+#: admin/class-admin-page.php:395
 msgid "Set up in three steps"
 msgstr ""
 
-#: admin/class-admin-page.php:386
+#: admin/class-admin-page.php:404
 msgid "Done"
 msgstr ""
 
-#: admin/class-admin-page.php:405
+#: admin/class-admin-page.php:423
 msgid "Processing is switched off. You can dismiss or mark images, but not generate or save suggestions."
 msgstr ""
 
-#: admin/class-admin-page.php:407
+#: admin/class-admin-page.php:425
 msgid "Review suggestions"
 msgstr ""
 
-#: admin/class-admin-page.php:407
+#: admin/class-admin-page.php:425
 msgid "Check the text, change it if needed, then save it. Nothing on this page is used on your site until you save it."
 msgstr ""
 
-#: admin/class-admin-page.php:411
+#: admin/class-admin-page.php:429
 msgid "Open the dashboard"
 msgstr ""
 
@@ -1199,6 +1203,47 @@ msgstr ""
 msgid "You are not allowed to change these settings."
 msgstr ""
 
+#: admin/class-support-screen.php:45
+msgid "Get help"
+msgstr ""
+
+#: admin/class-support-screen.php:46
+msgid "Questions, problems and ideas are welcome."
+msgstr ""
+
+#: admin/class-support-screen.php:49
+msgid "Write to us on the support page or by email. Say what you did, what you expected and what happened instead."
+msgstr ""
+
+#: admin/class-support-screen.php:51
+msgid "Open the support page"
+msgstr ""
+
+#. translators: %s: Email address.
+#: admin/class-support-screen.php:57
+msgid "Email: %s"
+msgstr ""
+
+#: admin/class-support-screen.php:67
+msgid "Technical details"
+msgstr ""
+
+#: admin/class-support-screen.php:68
+msgid "Add them to your message, so we can help faster."
+msgstr ""
+
+#: admin/class-support-screen.php:72
+msgid "Details of this site"
+msgstr ""
+
+#: admin/class-support-screen.php:74
+msgid "Contains no address of your site, no API key, no images and no texts. Nothing is sent until you send it yourself."
+msgstr ""
+
+#: admin/class-support-screen.php:77
+msgid "Copy details"
+msgstr ""
+
 #. translators: 1: Required PHP version, 2: Required WordPress version.
 #: brain-alt-text.php:57
 msgid "Brain Alt Text requires PHP %1$s or later and WordPress %2$s or later. It has not been loaded."
@@ -1763,10 +1808,18 @@ msgid "You have unsaved changes."
 msgstr ""
 
 #: assets/admin.js:466
+msgid "Copied. Paste it into your message."
+msgstr ""
+
+#: assets/admin.js:467
+msgid "Select the text and copy it yourself."
+msgstr ""
+
+#: assets/admin.js:485
 msgid "Loading…"
 msgstr ""
 
-#: assets/admin.js:482
+#: assets/admin.js:501
 msgid "The list is up to date."
 msgstr ""
 

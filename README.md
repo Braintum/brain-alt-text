@@ -69,7 +69,11 @@ The tests need MySQL and an existing, empty database named `brain_alt_text_tests
 
 Read [AGENTS.md](AGENTS.md) for the rules of the code before you change it. Notes on the AI Client are in [docs/ai-client-notes.md](docs/ai-client-notes.md), and test results and known gaps in [docs/ledger.md](docs/ledger.md).
 
-Bug reports and ideas are welcome in the [issues](https://github.com/Braintum/brain-alt-text/issues).
+## Support
+
+Questions about using the plugin: [braintum.com/support](https://www.braintum.com/support/) or support@braintum.com. The Support tab of the plugin has technical details you can copy into your message.
+
+Bug reports and ideas for the code are welcome in the [issues](https://github.com/Braintum/brain-alt-text/issues).
 
 ## License
 

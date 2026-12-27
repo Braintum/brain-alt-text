@@ -15,6 +15,7 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 | 7. Redesign of all screens after feedback from the owner | done | See "Milestone 7". |
 | 8. Request log, and reasons for waiting images | done | See "Milestone 8". |
 | 9. WP-CLI command for a server cron job | done | See "Milestone 9". |
+| 10. Logo in the page header, Support tab | done | See "Milestone 10". |
 
 ## Test runs
 
@@ -31,6 +32,12 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 2026-12-27, minimum PHP version raised from 8.2 to 8.3 at the owner's request, without changes to the plugin's logic: 202 tests, no failures on WordPress 7.0 with PHP 8.3.35, WordPress 7.1.2 multisite with PHP 8.3.35 and WordPress 7.2 with PHP 8.5.11 (same assertion counts as above). Lint is clean with PHPCompatibility 8.3+. PHP 8.2 is no longer tested or supported; results for it in this file are from before the change.
 
 All providers in the tests are fakes registered in the real core registry. `ConcurrencyTest` uses six real processes. Lint is clean and Plugin Check reports no errors on the built package. Uninstall was checked with a manual script: data is kept by default, and alt text is kept always. The screens were clicked through in headless Chrome on a disposable WordPress 7.2 site with fake providers: approval, model list, library run, pause, cancel, one test image, review, marks and the attachment screen, without JavaScript or PHP errors. This walkthrough is not an automated test in the repository. The multisite run adds `MultisiteTest`. The CI workflow passed on its first run on GitHub on 2026-12-25: lint, tests on WordPress 7.0 with PHP 8.2 and on the latest WordPress with PHP 8.5 (single and multisite), and Plugin Check.
+
+## Milestone 10: logo and support
+
+2026-12-27, at the owner's request. The logo (`assets/logo.svg`, a copy of `.wordpress-org/icon.svg`) is in the header of all tabs. The Support tab has the support page, the email address and technical details to copy. It also works when the database tables are missing. The details hold no site address, key, image or text, and the plugin sends nothing.
+
+203 tests, no failures: WordPress 7.0 with PHP 8.3.35 and WordPress 7.2 with PHP 8.5.11 (1221 assertions, 5 multisite tests skipped), WordPress 7.1.2 multisite with PHP 8.3.35 (1261 assertions). Checked in headless Chrome on a disposable WordPress 7.2 site: logo, tab, copy button with and without the clipboard API, phone width, no JavaScript errors.
 
 ## Milestone 7: redesign
 

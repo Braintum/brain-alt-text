@@ -195,6 +195,24 @@ class AdminTest extends TestCase {
 		$this->assertSame( array(), $this->http_requests );
 	}
 
+	public function test_support_shows_contact_and_details_without_private_data() {
+		$this->approve( 'alpha', array( 'brand_context' => 'Secret Tea Company' ) );
+		$html = $this->page( 'support' );
+		$this->assertStringContainsString( 'href="https://www.braintum.com/support/"', $html );
+		$this->assertStringContainsString( 'href="mailto:support@braintum.com"', $html );
+		$this->assertStringContainsString( 'assets/logo.svg', $html );
+
+		$this->assertSame( 1, preg_match( '/<textarea[^>]*>(.*)<\/textarea>/s', $html, $match ) );
+		$this->assertStringContainsString( 'PHP: ' . PHP_VERSION, $match[1] );
+		$this->assertStringContainsString( 'AI provider: alpha', $match[1] );
+		$this->assertStringContainsString( 'Images: 0 waiting, 0 to review, 0 failed', $match[1] );
+		foreach ( array( 'Secret Tea', wp_parse_url( home_url(), PHP_URL_HOST ), get_option( 'admin_email' ), ABSPATH ) as $private ) {
+			$this->assertStringNotContainsString( $private, $match[1] );
+		}
+		$this->assertSame( array(), Fake_State::$calls );
+		$this->assertSame( array(), $this->http_requests );
+	}
+
 	public function test_privacy_text_is_suggested() {
 		require_once ABSPATH . 'wp-admin/includes/admin.php';
 		set_current_screen( 'dashboard' );

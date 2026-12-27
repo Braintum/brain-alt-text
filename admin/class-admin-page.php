@@ -10,7 +10,7 @@ namespace BrainAltText;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Overview, image list and settings in one page with three tabs.
+ * Dashboard, review, log, settings and support in one page with tabs.
  *
  * Opening a tab reads local data only. It never contacts a provider and never starts work.
  *
@@ -101,7 +101,7 @@ class Admin_Page {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $tab  Tab: overview, images, log or settings.
+	 * @param string $tab  Tab: overview, images, log, settings or support.
 	 * @param array  $args More query arguments.
 	 * @return string
 	 */
@@ -199,11 +199,12 @@ class Admin_Page {
 			'images'   => __( 'Review', 'brain-alt-text' ),
 			'log'      => __( 'Log', 'brain-alt-text' ),
 			'settings' => __( 'Settings', 'brain-alt-text' ),
+			'support'  => __( 'Support', 'brain-alt-text' ),
 		);
 
 		$open = Installer::is_installed() ? $this->jobs->counts()[ Job_Repository::REVIEW ] : 0;
 
-		echo '<div class="wrap brain-alt-text"><header class="bat-header"><h1>' . esc_html__( 'Brain Alt Text', 'brain-alt-text' ) . '</h1>';
+		echo '<div class="wrap brain-alt-text"><header class="bat-header"><div class="bat-brand"><img src="' . esc_url( plugin_dir_url( BRAIN_ALT_TEXT_FILE ) . 'assets/logo.svg' ) . '" alt="" width="40" height="40"><h1>' . esc_html__( 'Brain Alt Text', 'brain-alt-text' ) . '</h1></div>';
 		$this->render_connection();
 		echo '</header>';
 		// WordPress moves notices below this line.
@@ -223,16 +224,33 @@ class Admin_Page {
 
 		if ( ! Installer::is_installed() ) {
 			wp_admin_notice( __( 'The database tables of Brain Alt Text could not be created.', 'brain-alt-text' ), array( 'type' => 'error' ) );
-		} elseif ( 'settings' === $current ) {
+		}
+
+		if ( 'support' === $current ) {
+			// Also there when something is broken.
+			( new Support_Screen( $this->settings, $this->jobs ) )->render();
+		} elseif ( Installer::is_installed() ) {
+			$this->render_tab( $current );
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * Prints a tab that needs the database tables.
+	 *
+	 * @param string $tab Tab.
+	 * @return void
+	 */
+	private function render_tab( string $tab ): void {
+		if ( 'settings' === $tab ) {
 			$this->settings_screen()->render();
-		} elseif ( 'images' === $current ) {
+		} elseif ( 'images' === $tab ) {
 			$this->render_images();
-		} elseif ( 'log' === $current && $this->log ) {
+		} elseif ( 'log' === $tab && $this->log ) {
 			$this->log->render();
 		} else {
 			$this->render_overview();
 		}
-		echo '</div>';
 	}
 
 	/**
@@ -424,7 +442,7 @@ class Admin_Page {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Selects what is shown and changes nothing.
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
 
-		return in_array( $tab, array( 'images', 'log', 'settings' ), true ) ? $tab : 'overview';
+		return in_array( $tab, array( 'images', 'log', 'settings', 'support' ), true ) ? $tab : 'overview';
 	}
 
 	/**

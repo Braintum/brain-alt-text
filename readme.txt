@@ -103,6 +103,10 @@ Yes. Each site has its own approval, settings, limits and queue. Network activat
 
 Your alt text always stays. Settings, history, the log and marks stay too, unless you choose otherwise in the settings.
 
+= Where do I get support? =
+
+Use the [support page](https://www.braintum.com/support/) or write to support@braintum.com. The Support tab of the plugin has both, and technical details you can copy into your message.
+
 == Screenshots ==
 
 1. Dashboard with the coverage of your library and the next step.
