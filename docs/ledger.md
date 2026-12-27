@@ -28,6 +28,8 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 | 7.2 | 8.5.11 |
 | 7.1.2, multisite | 8.5.11 |
 
+2026-12-27, minimum PHP version raised from 8.2 to 8.3 at the owner's request, without changes to the plugin's logic: 202 tests, no failures on WordPress 7.0 with PHP 8.3.35, WordPress 7.1.2 multisite with PHP 8.3.35 and WordPress 7.2 with PHP 8.5.11 (same assertion counts as above). Lint is clean with PHPCompatibility 8.3+. PHP 8.2 is no longer tested or supported; results for it in this file are from before the change.
+
 All providers in the tests are fakes registered in the real core registry. `ConcurrencyTest` uses six real processes. Lint is clean and Plugin Check reports no errors on the built package. Uninstall was checked with a manual script: data is kept by default, and alt text is kept always. The screens were clicked through in headless Chrome on a disposable WordPress 7.2 site with fake providers: approval, model list, library run, pause, cancel, one test image, review, marks and the attachment screen, without JavaScript or PHP errors. This walkthrough is not an automated test in the repository. The multisite run adds `MultisiteTest`. The CI workflow passed on its first run on GitHub on 2026-12-25: lint, tests on WordPress 7.0 with PHP 8.2 and on the latest WordPress with PHP 8.5 (single and multisite), and Plugin Check.
 
 ## Milestone 7: redesign

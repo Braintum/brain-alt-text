@@ -14,21 +14,21 @@ concurrency:
 
 jobs:
   lint:
-    name: Lint (PHPCS, PHP 8.2)
+    name: Lint (PHPCS, PHP 8.3)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           coverage: none
           tools: composer:v2
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress
 
-      - name: PHPCS (WordPress Coding Standards, PHPCompatibility 8.2+)
+      - name: PHPCS (WordPress Coding Standards, PHPCompatibility 8.3+)
         run: composer lint
 
   test:
@@ -39,7 +39,7 @@ jobs:
       matrix:
         include:
           # Platform floor.
-          - php: '8.2'
+          - php: '8.3'
             wp: '7.0'
             wp-phpunit: '7.0.*'
           # Newest PHP and WordPress.

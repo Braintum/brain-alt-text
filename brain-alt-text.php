@@ -4,7 +4,7 @@
  * Description:       Suggests accessible alternative text for Media Library images, using the AI provider you connect in WordPress.
  * Version:           1.0.0
  * Requires at least: 7.0
- * Requires PHP:      8.2
+ * Requires PHP:      8.3
  * Author:            Braintum
  * Author URI:        https://www.braintum.com/
  * License:           GPL-2.0-or-later
@@ -25,7 +25,7 @@ if ( defined( 'BRAIN_ALT_TEXT_VERSION' ) ) {
 define( 'BRAIN_ALT_TEXT_VERSION', '1.0.0' );
 define( 'BRAIN_ALT_TEXT_FILE', __FILE__ );
 define( 'BRAIN_ALT_TEXT_PATH', plugin_dir_path( __FILE__ ) );
-define( 'BRAIN_ALT_TEXT_MIN_PHP', '8.2' );
+define( 'BRAIN_ALT_TEXT_MIN_PHP', '8.3' );
 define( 'BRAIN_ALT_TEXT_MIN_WP', '7.0' );
 
 /**

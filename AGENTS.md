@@ -26,7 +26,7 @@ WordPress plugin that generates image alt text with the core AI Client. It will 
 
 - Namespace `BrainAltText`, files `includes/class-*.php` and `includes/interface-*.php`, loaded by `includes/autoload.php`. Screens and REST routes are in `admin/`, the script and styles in `assets/` (plain JavaScript, no build step). No runtime Composer dependencies.
 - Prefix for options, hooks and tables: `brain_alt_text_`. Meta keys: `_brain_alt_text_*`. Text domain: `brain-alt-text`.
-- WordPress Coding Standards, PHP 8.2 syntax at most, WordPress 7.0 APIs at most.
+- WordPress Coding Standards, PHP 8.3 syntax at most, WordPress 7.0 APIs at most.
 
 ## Commands
 

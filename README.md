@@ -6,7 +6,7 @@
 
 A WordPress plugin that writes missing alt text for the images in your Media Library. It uses the AI Client built into WordPress and the provider you connect yourself, such as OpenAI, Anthropic or Google. There is no extra account and no service in between.
 
-**Requires** WordPress 7.0, PHP 8.2 and an API key for an AI provider. Your provider may bill each request.
+**Requires** WordPress 7.0, PHP 8.3 and an API key for an AI provider. Your provider may bill each request.
 
 ![Media Library with an alt text column, a Generate button for each image and a filter for missing alt text](.wordpress-org/screenshot-2.png)
 
