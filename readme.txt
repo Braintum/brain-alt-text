@@ -114,6 +114,7 @@ Use the [support page](https://www.braintum.com/support/) or write to support@br
 3. Generate button on the edit screen of an image.
 4. Settings, grouped by topic.
 5. Review list with editable suggestions.
+6. Log with every request, tokens used and estimated cost.
 
 == External services ==
 

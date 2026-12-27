@@ -41,6 +41,8 @@ All providers in the tests are fakes registered in the real core registry. `Conc
 
 Afterwards the version of each script and stylesheet was tied to its file time (`Plugin::asset_version()`), because a browser could keep the old stylesheet and show the logo above the title. 204 tests on the same three setups, no failures (1222 assertions, multisite 1262).
 
+2026-12-27, preparation of the submission: six new screenshots on a disposable WordPress 7.2 site, with drawn images, simulated answers and example log entries.
+
 ## Milestone 7: redesign
 
 The owner found the first screens hard to use and saw no way to generate alt text on the image edit page. The cause of the second point was a bug: 670 of 693 images on that site are stored as `image/jpg`, not `image/jpeg`. The plugin treated them as unsupported and showed nothing.
