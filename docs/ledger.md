@@ -11,7 +11,7 @@ Plan: Obsidian vault, `Projects/Brain Alt Text/Production Plugin Plan.md`. Recor
 | 3. Alt text protection on save, upload hook, job table, rate limits, cron worker | done | Uploads are queued and processed once a site has consent, `enabled` and `auto_uploads`. |
 | 4. Library scan, queue controls, settings and review screens, REST | done, redesigned in milestone 7 | Media > Brain Alt Text with the tabs Dashboard, Review and Settings. |
 | 5. Security, concurrency, multisite and performance tests | done | See "Checks of milestone 5". |
-| 6. Plugin Check, readme, privacy text, clean install, release ZIP | done, except the points for the owner | Version 1.0.0, not tagged or submitted. See "Checks of milestone 6" and `release.md`. |
+| 6. Plugin Check, readme, privacy text, clean install, release ZIP | done, except the points for the owner | Version 1.0.0, submitted on 2026-12-27, not tagged. See "Checks of milestone 6" and `release.md`. |
 | 7. Redesign of all screens after feedback from the owner | done | See "Milestone 7". |
 | 8. Request log, and reasons for waiting images | done | See "Milestone 8". |
 | 9. WP-CLI command for a server cron job | done | See "Milestone 9". |
@@ -81,6 +81,19 @@ The screenshots in `.wordpress-org/` do not show the Log tab yet.
 - Problems such as a pause are warnings with exit code 0, so cron does not send a mail every minute with `--quiet`. A wrong option or missing tables are errors with exit code 1.
 
 Checked on a WordPress 7.2 site without WP-Cron, with fake providers and the empty environment of cron: two commands at the same time sent 8 requests for 8 images. On the development Mac, `wp` alone does not work in cron, because cron does not find `php`; full paths do. WP-CLI 2.10 prints deprecation notices with PHP 8.5, also with `--quiet`.
+
+## WordPress.org review
+
+Submitted on 2026-12-27. First feedback on 2027-01-01, an automated pre-review (AUTOPREREVIEW, T1). It named no file or line. It raised two points:
+
+- **Guideline 11, admin notices.** The notice about the PHP and WordPress version was shown on every admin screen and could not be dismissed. It now appears only on the Plugins screen (also in the network admin) and can be dismissed. All other notices are on the plugin's own page or answer a bulk action in the Media Library.
+- **Originality in a crowded category.** The readme now starts with what the plugin focuses on: enforced word rules, review, decisions of people, privacy and cost. No feature was added for this.
+
+Found while checking the rest: the settings form is now sanitized where it is read, each form handler checks its nonce itself, and the nonce on the attachment screen is sanitized. Two PHPCS exceptions for input and nonces are gone. Uninstall also deletes the coverage transient.
+
+2027-01-01, WordPress 7.2, PHP 8.5.11: 205 tests, single site (1228 assertions, 5 multisite tests skipped) and multisite (1268 assertions). PHPCS and Plugin Check 2.1.0 on the build: no findings. Not run again on PHP 8.3 and WordPress 7.0; CI does that after a push.
+
+Parallel test runs need their own database and their own `TMPDIR`, because they share the uploads folder there.
 
 ## Checks of milestone 5
 

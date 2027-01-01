@@ -25,7 +25,8 @@ Each point needs the owner.
 - [ ] Check the names "Brain Alt Text" and "Brain" for trademarks.
 - [x] Public repository: https://github.com/Braintum/brain-alt-text. CI runs lint, tests and Plugin Check on each push to `master`.
 - [ ] Try the screens once with a screen reader.
-- [ ] Approve the submission, then tag the commit `v1.0.0`.
+- [x] Submitted on 2026-12-27. First feedback on 2027-01-01, see "WordPress.org review" in the ledger.
+- [ ] After the approval, tag the commit `v1.0.0`.
 
 ## After the approval by WordPress.org
 

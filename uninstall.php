@@ -30,6 +30,7 @@ function brain_alt_text_uninstall_site() {
 	delete_option( 'brain_alt_text_worker' );
 	delete_option( 'brain_alt_text_server_job' );
 	delete_option( 'brain_alt_text_db_version' );
+	delete_transient( 'brain_alt_text_coverage' );
 
 	global $wpdb;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Removes the plugin's own tables.

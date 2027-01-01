@@ -41,14 +41,15 @@ function brain_alt_text_meets_requirements() {
 }
 
 /**
- * Prints an admin notice explaining why the plugin did not load.
+ * Prints an admin notice on the Plugins screen explaining why the plugin did not load.
  *
  * @since 1.0.0
  *
  * @return void
  */
 function brain_alt_text_requirements_notice() {
-	if ( ! current_user_can( 'activate_plugins' ) ) {
+	$screen = get_current_screen();
+	if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'plugins-network' ), true ) || ! current_user_can( 'activate_plugins' ) ) {
 		return;
 	}
 
@@ -59,11 +60,12 @@ function brain_alt_text_requirements_notice() {
 		BRAIN_ALT_TEXT_MIN_WP
 	);
 
-	printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html( $message ) );
+	printf( '<div class="notice notice-error is-dismissible"><p>%s</p></div>', esc_html( $message ) );
 }
 
 if ( ! brain_alt_text_meets_requirements() ) {
 	add_action( 'admin_notices', 'brain_alt_text_requirements_notice' );
+	add_action( 'network_admin_notices', 'brain_alt_text_requirements_notice' );
 	return;
 }
 

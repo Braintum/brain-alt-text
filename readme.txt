@@ -8,11 +8,21 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Writes missing alt text for Media Library images with the AI provider you connect in WordPress. You control wording, limits and review.
+AI alt text with editorial control: blocked words, a review queue, request limits and a cost log. Uses the AI provider you connect in WordPress.
 
 == Description ==
 
-Brain Alt Text helps you fill in missing alternative text for the images in your Media Library. It uses the AI Client that is part of WordPress and the provider you connect under Settings > Connectors. There is no extra account and no service of our own in between.
+Brain Alt Text is for sites where someone is responsible for what gets published: shops with product names, organizations with a style guide, and teams that must answer for privacy and cost. It fills in missing alternative text with AI, but the site decides which words are allowed, what is sent, how much is sent and what is saved.
+
+It uses the AI Client that is part of WordPress and the provider you connect under Settings > Connectors. There is no extra account, no credits to buy and no service of our own in between.
+
+**What it focuses on**
+
+* **Your words are rules, not hints.** Generated text that contains a word you blocked is never saved, also when the word is written joined or split. The check runs on your server, again right before saving.
+* **Uncertain text waits for a person.** If the model is not sure, the text is too long, or the image or your settings changed meanwhile, the suggestion goes to a review list with the reason.
+* **Decisions of people count.** Existing alt text is never replaced automatically. Suggestions you dismissed and images you marked as decorative are left alone by later bulk runs.
+* **Privacy before the first request.** Nothing is sent until an administrator approves one provider. Images are reduced first, and camera and location data is removed.
+* **Cost you can see and limit.** There are limits per day and per minute, and a log of every request with its tokens and, if you enter the prices, the estimated cost. The log holds no images and no texts.
 
 **What it does**
 
@@ -28,9 +38,7 @@ Brain Alt Text helps you fill in missing alternative text for the images in your
 
 **You stay in control**
 
-* Nothing is sent before an administrator approves a provider. Only that provider is used.
-* Existing alt text is never replaced automatically.
-* Text with one of your prohibited terms is never saved by the plugin.
+* Only the provider you approved is used. You can withdraw the approval at any time.
 * You set the language, facts about your business, preferred terms and extra instructions.
 * Limits per day and per minute apply to all requests. You can pause or cancel at any time.
 

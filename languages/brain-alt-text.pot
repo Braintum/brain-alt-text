@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Braintum
+# Copyright (C) 2027 Braintum
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T19:46:11+00:00\n"
+"POT-Creation-Date: 2027-01-01T16:44:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
 "X-Domain: brain-alt-text\n"
@@ -256,7 +256,7 @@ msgid "Install one under Settings > Connectors and enter your API key there."
 msgstr ""
 
 #: admin/class-admin-page.php:389
-#: admin/class-settings-screen.php:467
+#: admin/class-settings-screen.php:468
 msgid "Open Connectors"
 msgstr ""
 
@@ -455,8 +455,8 @@ msgid "Status"
 msgstr ""
 
 #: admin/class-log-list-table.php:76
-#: admin/class-settings-screen.php:324
-#: admin/class-settings-screen.php:715
+#: admin/class-settings-screen.php:325
+#: admin/class-settings-screen.php:716
 msgid "Model"
 msgstr ""
 
@@ -531,7 +531,7 @@ msgid "The log could not be emptied."
 msgstr ""
 
 #: admin/class-log-screen.php:150
-#: admin/class-settings-screen.php:257
+#: admin/class-settings-screen.php:258
 msgid "Request log"
 msgstr ""
 
@@ -623,8 +623,8 @@ msgid "Sums for this filter"
 msgstr ""
 
 #: admin/class-log-screen.php:255
-#: admin/class-settings-screen.php:251
 #: admin/class-settings-screen.php:252
+#: admin/class-settings-screen.php:253
 msgid "requests"
 msgstr ""
 
@@ -706,25 +706,25 @@ msgstr ""
 msgid "The status of this image changed. Reload the page."
 msgstr ""
 
-#: admin/class-settings-screen.php:70
+#: admin/class-settings-screen.php:71
 msgid "Settings saved."
 msgstr ""
 
-#: admin/class-settings-screen.php:72
+#: admin/class-settings-screen.php:73
 msgid "Processing is off, because you changed the provider or what is sent. Approve it again here."
 msgstr ""
 
-#: admin/class-settings-screen.php:75
+#: admin/class-settings-screen.php:76
 msgid "The prices were removed, because you chose another model. Enter the new ones to keep estimating the cost."
 msgstr ""
 
 #. translators: %s: Name of a setting.
-#: admin/class-settings-screen.php:79
+#: admin/class-settings-screen.php:80
 msgid "The value for \"%s\" was not valid and has been adjusted."
 msgstr ""
 
 #. translators: %s: List of terms.
-#: admin/class-settings-screen.php:86
+#: admin/class-settings-screen.php:87
 msgid "These terms are both preferred and prohibited. They stay prohibited: %s"
 msgstr ""
 
@@ -750,452 +750,452 @@ msgstr ""
 msgid "%s is connected. Nothing is generated until you start it or switch on new uploads."
 msgstr ""
 
-#: admin/class-settings-screen.php:167
+#: admin/class-settings-screen.php:168
 msgid "The approval is withdrawn. Nothing more is sent."
 msgstr ""
 
-#: admin/class-settings-screen.php:192
+#: admin/class-settings-screen.php:193
 msgid "AI provider"
 msgstr ""
 
-#: admin/class-settings-screen.php:192
+#: admin/class-settings-screen.php:193
 msgid "The service that looks at your images and writes the text."
 msgstr ""
 
-#: admin/class-settings-screen.php:197
+#: admin/class-settings-screen.php:198
 msgid "Automation"
 msgstr ""
 
-#: admin/class-settings-screen.php:197
+#: admin/class-settings-screen.php:198
 msgid "What happens without a click."
 msgstr ""
 
-#: admin/class-settings-screen.php:198
+#: admin/class-settings-screen.php:199
 msgid "Generate alt text for new uploads"
 msgstr ""
 
-#: admin/class-settings-screen.php:198
+#: admin/class-settings-screen.php:199
 msgid "Runs in the background shortly after the upload."
 msgstr ""
 
-#: admin/class-settings-screen.php:201
+#: admin/class-settings-screen.php:202
 msgid "When background text is ready"
 msgstr ""
 
-#: admin/class-settings-screen.php:203
+#: admin/class-settings-screen.php:204
 msgid "Save it automatically"
 msgstr ""
 
-#: admin/class-settings-screen.php:203
+#: admin/class-settings-screen.php:204
 msgid "Only where alt text is missing. Uncertain texts still wait for your review."
 msgstr ""
 
-#: admin/class-settings-screen.php:204
+#: admin/class-settings-screen.php:205
 msgid "Ask me first"
 msgstr ""
 
-#: admin/class-settings-screen.php:204
+#: admin/class-settings-screen.php:205
 msgid "Every text waits on the Review tab. Best for product images and labels."
 msgstr ""
 
-#: admin/class-settings-screen.php:209
+#: admin/class-settings-screen.php:210
 msgid "Who can generate alt text"
 msgstr ""
 
-#: admin/class-settings-screen.php:211
+#: admin/class-settings-screen.php:212
 msgid "Administrators only"
 msgstr ""
 
-#: admin/class-settings-screen.php:211
+#: admin/class-settings-screen.php:212
 msgid "Others can still write alt text by hand."
 msgstr ""
 
-#: admin/class-settings-screen.php:212
+#: admin/class-settings-screen.php:213
 msgid "Everyone who can edit the image"
 msgstr ""
 
-#: admin/class-settings-screen.php:212
+#: admin/class-settings-screen.php:213
 msgid "Their requests count toward the limits below and may be billed."
 msgstr ""
 
-#: admin/class-settings-screen.php:217
+#: admin/class-settings-screen.php:218
 msgid "Server job"
 msgstr ""
 
-#: admin/class-settings-screen.php:217
+#: admin/class-settings-screen.php:218
 msgid "Runs the background work without WP-Cron. Optional."
 msgstr ""
 
-#: admin/class-settings-screen.php:221
+#: admin/class-settings-screen.php:222
 msgid "Language and length"
 msgstr ""
 
-#: admin/class-settings-screen.php:221
+#: admin/class-settings-screen.php:222
 msgid "How the text is written."
 msgstr ""
 
-#: admin/class-settings-screen.php:222
-#: admin/class-settings-screen.php:716
-msgid "Language"
-msgstr ""
-
-#: admin/class-settings-screen.php:224
+#: admin/class-settings-screen.php:223
 #: admin/class-settings-screen.php:717
-msgid "Target length"
-msgstr ""
-
-#: admin/class-settings-screen.php:224
-msgid "About 125 characters suit most screen readers."
-msgstr ""
-
-#: admin/class-settings-screen.php:224
-#: admin/class-settings-screen.php:225
-msgid "characters"
+msgid "Language"
 msgstr ""
 
 #: admin/class-settings-screen.php:225
 #: admin/class-settings-screen.php:718
-msgid "Maximum length"
+msgid "Target length"
 msgstr ""
 
 #: admin/class-settings-screen.php:225
+msgid "About 125 characters suit most screen readers."
+msgstr ""
+
+#: admin/class-settings-screen.php:225
+#: admin/class-settings-screen.php:226
+msgid "characters"
+msgstr ""
+
+#: admin/class-settings-screen.php:226
+#: admin/class-settings-screen.php:719
+msgid "Maximum length"
+msgstr ""
+
+#: admin/class-settings-screen.php:226
 msgid "Longer text goes to review."
 msgstr ""
 
-#: admin/class-settings-screen.php:229
+#: admin/class-settings-screen.php:230
 msgid "Brand and vocabulary"
 msgstr ""
 
-#: admin/class-settings-screen.php:229
+#: admin/class-settings-screen.php:230
 msgid "Help the AI use your names and words, and avoid others."
 msgstr ""
 
-#: admin/class-settings-screen.php:230
+#: admin/class-settings-screen.php:231
 msgid "About your business"
 msgstr ""
 
-#: admin/class-settings-screen.php:230
+#: admin/class-settings-screen.php:231
 msgid "Names and products the AI should know. Only facts, no advertising."
 msgstr ""
 
-#: admin/class-settings-screen.php:230
+#: admin/class-settings-screen.php:231
 msgid "Example: We sell loose-leaf tea under the Meadow Cup brand."
 msgstr ""
 
-#: admin/class-settings-screen.php:232
+#: admin/class-settings-screen.php:233
 msgid "Words to prefer"
 msgstr ""
 
-#: admin/class-settings-screen.php:232
+#: admin/class-settings-screen.php:233
 msgid "One per line. Used only when they fit the image."
 msgstr ""
 
-#: admin/class-settings-screen.php:233
+#: admin/class-settings-screen.php:234
 msgid "Words to avoid"
 msgstr ""
 
-#: admin/class-settings-screen.php:233
+#: admin/class-settings-screen.php:234
 msgid "One per line. Text with one of them is never saved."
 msgstr ""
 
-#: admin/class-settings-screen.php:237
+#: admin/class-settings-screen.php:238
 msgid "Find words to avoid"
 msgstr ""
 
-#: admin/class-settings-screen.php:240
+#: admin/class-settings-screen.php:241
 msgid "As whole words and phrases"
 msgstr ""
 
-#: admin/class-settings-screen.php:241
+#: admin/class-settings-screen.php:242
 msgid "Also inside longer words"
 msgstr ""
 
-#: admin/class-settings-screen.php:244
+#: admin/class-settings-screen.php:245
 msgid "Upper and lower case, spaces and punctuation do not matter. Synonyms are not recognized."
 msgstr ""
 
-#: admin/class-settings-screen.php:246
+#: admin/class-settings-screen.php:247
 msgid "Extra instructions"
 msgstr ""
 
-#: admin/class-settings-screen.php:246
+#: admin/class-settings-screen.php:247
 msgid "Added to the built-in rules. They cannot switch those off."
 msgstr ""
 
-#: admin/class-settings-screen.php:249
+#: admin/class-settings-screen.php:250
 msgid "Limits"
 msgstr ""
 
-#: admin/class-settings-screen.php:249
+#: admin/class-settings-screen.php:250
 msgid "Protection against unexpected cost. Set a spending limit with your provider as well."
-msgstr ""
-
-#: admin/class-settings-screen.php:251
-#: admin/class-settings-screen.php:719
-msgid "Requests per day"
-msgstr ""
-
-#: admin/class-settings-screen.php:251
-msgid "Also counts failed ones. A day starts at midnight UTC."
 msgstr ""
 
 #: admin/class-settings-screen.php:252
 #: admin/class-settings-screen.php:720
-msgid "Requests per minute"
+msgid "Requests per day"
 msgstr ""
 
 #: admin/class-settings-screen.php:252
+msgid "Also counts failed ones. A day starts at midnight UTC."
+msgstr ""
+
+#: admin/class-settings-screen.php:253
+#: admin/class-settings-screen.php:721
+msgid "Requests per minute"
+msgstr ""
+
+#: admin/class-settings-screen.php:253
 msgid "Lower it if your provider reports too many requests."
 msgstr ""
 
-#: admin/class-settings-screen.php:254
-#: admin/class-settings-screen.php:721
+#: admin/class-settings-screen.php:255
+#: admin/class-settings-screen.php:722
 msgid "Images per bulk run"
 msgstr ""
 
-#: admin/class-settings-screen.php:254
+#: admin/class-settings-screen.php:255
 msgid "You can continue with the rest afterwards."
 msgstr ""
 
-#: admin/class-settings-screen.php:254
+#: admin/class-settings-screen.php:255
 msgid "images"
 msgstr ""
 
-#: admin/class-settings-screen.php:257
+#: admin/class-settings-screen.php:258
 msgid "What is kept about each request, and what it costs."
 msgstr ""
 
-#: admin/class-settings-screen.php:258
-#: admin/class-settings-screen.php:724
+#: admin/class-settings-screen.php:259
+#: admin/class-settings-screen.php:725
 msgid "Delete entries after"
 msgstr ""
 
-#: admin/class-settings-screen.php:258
+#: admin/class-settings-screen.php:259
 msgid "Older entries are deleted automatically. Enter 0 to keep them until you empty the log."
 msgstr ""
 
-#: admin/class-settings-screen.php:258
+#: admin/class-settings-screen.php:259
 msgid "days"
 msgstr ""
 
-#: admin/class-settings-screen.php:260
+#: admin/class-settings-screen.php:261
 msgid "Price of 1 million input tokens"
 msgstr ""
 
-#: admin/class-settings-screen.php:260
+#: admin/class-settings-screen.php:261
 msgid "From the price list of your provider."
 msgstr ""
 
-#: admin/class-settings-screen.php:261
+#: admin/class-settings-screen.php:262
 msgid "Price of 1 million output tokens"
 msgstr ""
 
-#: admin/class-settings-screen.php:261
+#: admin/class-settings-screen.php:262
 msgid "Leave both empty if you do not need an estimate."
 msgstr ""
 
-#: admin/class-settings-screen.php:263
+#: admin/class-settings-screen.php:264
 msgid "With both prices, the log estimates the cost of new requests. Your provider does not send the real cost, so its bill can differ. Changing the model removes the prices."
 msgstr ""
 
-#: admin/class-settings-screen.php:266
+#: admin/class-settings-screen.php:267
 msgid "Advanced"
 msgstr ""
 
-#: admin/class-settings-screen.php:266
+#: admin/class-settings-screen.php:267
 msgid "The defaults fit most sites."
 msgstr ""
 
-#: admin/class-settings-screen.php:270
+#: admin/class-settings-screen.php:271
 msgid "Show advanced settings"
-msgstr ""
-
-#: admin/class-settings-screen.php:274
-#: admin/class-settings-screen.php:722
-msgid "Attempts per image"
-msgstr ""
-
-#: admin/class-settings-screen.php:274
-msgid "After temporary errors. Each attempt may be billed."
-msgstr ""
-
-#: admin/class-settings-screen.php:274
-msgid "attempts"
 msgstr ""
 
 #: admin/class-settings-screen.php:275
 #: admin/class-settings-screen.php:723
-msgid "Largest image copy"
+msgid "Attempts per image"
 msgstr ""
 
 #: admin/class-settings-screen.php:275
+msgid "After temporary errors. Each attempt may be billed."
+msgstr ""
+
+#: admin/class-settings-screen.php:275
+msgid "attempts"
+msgstr ""
+
+#: admin/class-settings-screen.php:276
+#: admin/class-settings-screen.php:724
+msgid "Largest image copy"
+msgstr ""
+
+#: admin/class-settings-screen.php:276
 msgid "Limits the reduced copy that is sent, not your uploads."
 msgstr ""
 
-#: admin/class-settings-screen.php:277
+#: admin/class-settings-screen.php:278
 msgid "Also send the title of the image"
 msgstr ""
 
-#: admin/class-settings-screen.php:277
+#: admin/class-settings-screen.php:278
 msgid "Sends more data, so you have to approve the provider again."
 msgstr ""
 
-#: admin/class-settings-screen.php:278
+#: admin/class-settings-screen.php:279
 msgid "Keep plugin data when the plugin is deleted"
 msgstr ""
 
-#: admin/class-settings-screen.php:278
+#: admin/class-settings-screen.php:279
 msgid "Settings, history, the log and marks. Alt text always stays in the Media Library."
 msgstr ""
 
-#: admin/class-settings-screen.php:281
+#: admin/class-settings-screen.php:282
 msgid "Instructions sent with each image"
 msgstr ""
 
-#: admin/class-settings-screen.php:289
+#: admin/class-settings-screen.php:290
 msgid "Save settings"
 msgstr ""
 
-#: admin/class-settings-screen.php:312
+#: admin/class-settings-screen.php:313
 msgid "Approved"
 msgstr ""
 
 #. translators: %s: Date.
-#: admin/class-settings-screen.php:316
+#: admin/class-settings-screen.php:317
 msgid "Since %s. To use another provider, withdraw the approval first."
 msgstr ""
 
-#: admin/class-settings-screen.php:320
+#: admin/class-settings-screen.php:321
 msgid "Withdraw the approval? Generation stops at once. Your other settings stay."
 msgstr ""
 
-#: admin/class-settings-screen.php:320
+#: admin/class-settings-screen.php:321
 msgid "Withdraw approval"
 msgstr ""
 
-#: admin/class-settings-screen.php:323
+#: admin/class-settings-screen.php:324
 msgid "Allow sending images to this provider"
 msgstr ""
 
-#: admin/class-settings-screen.php:323
+#: admin/class-settings-screen.php:324
 msgid "Switch off to stop all generation without losing the approval."
 msgstr ""
 
-#: admin/class-settings-screen.php:324
+#: admin/class-settings-screen.php:325
 msgid "A small model is usually enough for alt text and costs less."
 msgstr ""
 
-#: admin/class-settings-screen.php:326
+#: admin/class-settings-screen.php:327
 msgid "Refresh list"
 msgstr ""
 
-#: admin/class-settings-screen.php:339
+#: admin/class-settings-screen.php:340
 msgid "Running"
 msgstr ""
 
-#: admin/class-settings-screen.php:341
+#: admin/class-settings-screen.php:342
 msgid "Stopped"
 msgstr ""
 
-#: admin/class-settings-screen.php:341
+#: admin/class-settings-screen.php:342
 msgid "Not set up"
 msgstr ""
 
 #. translators: %s: Time span, for example "5 minutes".
-#: admin/class-settings-screen.php:345
+#: admin/class-settings-screen.php:346
 msgid "Last run %s ago."
 msgstr ""
 
-#: admin/class-settings-screen.php:348
+#: admin/class-settings-screen.php:349
 msgid "WP-Cron is switched off on this site, so new uploads wait until you set up this job."
 msgstr ""
 
-#: admin/class-settings-screen.php:349
+#: admin/class-settings-screen.php:350
 msgid "WP-Cron does the work when someone visits the site. Set up this job if your site has few visits or WP-Cron is switched off."
 msgstr ""
 
-#: admin/class-settings-screen.php:354
+#: admin/class-settings-screen.php:355
 msgid "Line for the crontab of your server"
 msgstr ""
 
-#: admin/class-settings-screen.php:356
+#: admin/class-settings-screen.php:357
 msgid "Needs WP-CLI on the server. Open the crontab with \"crontab -e\" and add this line, or enter the command in the cron section of your hosting. If the job does not start, use full paths, for example /usr/bin/php /usr/local/bin/wp instead of wp. The limits, Pause and all other settings apply as always."
 msgstr ""
 
-#: admin/class-settings-screen.php:373
+#: admin/class-settings-screen.php:374
 msgid "Automatic: first model of the provider, which can be expensive"
 msgstr ""
 
-#: admin/class-settings-screen.php:374
-#: admin/class-settings-screen.php:382
+#: admin/class-settings-screen.php:375
+#: admin/class-settings-screen.php:383
 msgid "Small models"
 msgstr ""
 
-#: admin/class-settings-screen.php:375
-#: admin/class-settings-screen.php:382
+#: admin/class-settings-screen.php:376
+#: admin/class-settings-screen.php:383
 msgid "Other models"
 msgstr ""
 
 #. translators: %s: Model ID.
-#: admin/class-settings-screen.php:379
+#: admin/class-settings-screen.php:380
 msgid "%s (not in the list)"
 msgstr ""
 
 #. translators: %s: Language name.
-#: admin/class-settings-screen.php:451
+#: admin/class-settings-screen.php:452
 msgid "Same as this site: %s"
 msgstr ""
 
-#: admin/class-settings-screen.php:452
+#: admin/class-settings-screen.php:453
 msgid "Other languages"
 msgstr ""
 
-#: admin/class-settings-screen.php:464
+#: admin/class-settings-screen.php:465
 msgid "Connect an AI provider"
 msgstr ""
 
-#: admin/class-settings-screen.php:464
+#: admin/class-settings-screen.php:465
 msgid "Nothing is sent before you approve it here."
 msgstr ""
 
-#: admin/class-settings-screen.php:466
+#: admin/class-settings-screen.php:467
 msgid "No AI provider is installed. Install one and enter your API key first, then come back."
 msgstr ""
 
-#: admin/class-settings-screen.php:477
+#: admin/class-settings-screen.php:478
 msgid "Provider"
 msgstr ""
 
-#: admin/class-settings-screen.php:486
+#: admin/class-settings-screen.php:487
 msgid "What the provider receives for each image"
 msgstr ""
 
-#: admin/class-settings-screen.php:488
+#: admin/class-settings-screen.php:489
 msgid "a reduced copy of the image, without camera and location data"
 msgstr ""
 
-#: admin/class-settings-screen.php:489
+#: admin/class-settings-screen.php:490
 msgid "the language, business information, instructions and terms from this page"
 msgstr ""
 
-#: admin/class-settings-screen.php:491
+#: admin/class-settings-screen.php:492
 msgid "the title of the image"
 msgstr ""
 
-#: admin/class-settings-screen.php:494
+#: admin/class-settings-screen.php:495
 msgid "Images can show people or confidential content. The provider decides how long it keeps the data and may bill every request, also failed ones. Check its terms before you approve. The approval is valid for this site only, and you can withdraw it at any time."
 msgstr ""
 
 #. translators: %s: Provider name.
-#: admin/class-settings-screen.php:499
+#: admin/class-settings-screen.php:500
 msgid "I approve sending this data to %s."
 msgstr ""
 
-#: admin/class-settings-screen.php:507
+#: admin/class-settings-screen.php:508
 msgid "Approve and connect"
 msgstr ""
 
-#: admin/class-settings-screen.php:557
+#: admin/class-settings-screen.php:558
 msgid "Manage API keys under Settings > Connectors"
 msgstr ""
 
@@ -1245,7 +1245,7 @@ msgid "Copy details"
 msgstr ""
 
 #. translators: 1: Required PHP version, 2: Required WordPress version.
-#: brain-alt-text.php:57
+#: brain-alt-text.php:58
 msgid "Brain Alt Text requires PHP %1$s or later and WordPress %2$s or later. It has not been loaded."
 msgstr ""
 

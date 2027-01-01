@@ -110,8 +110,10 @@ class Attachment_Screen {
 	 */
 	public function save_marks( $attachment_id ): void {
 		$attachment_id = (int) $attachment_id;
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- A nonce is only compared.
-		if ( ! isset( $_POST[ self::NONCE ], $_POST['post_ID'] ) || ! is_string( $_POST[ self::NONCE ] ) || (int) $_POST['post_ID'] !== $attachment_id || ! wp_verify_nonce( $_POST[ self::NONCE ], self::NONCE ) || ! Plugin::can_decide( $attachment_id ) ) {
+		if ( ! isset( $_POST[ self::NONCE ], $_POST['post_ID'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::NONCE ] ) ), self::NONCE ) ) {
+			return;
+		}
+		if ( absint( $_POST['post_ID'] ) !== $attachment_id || ! Plugin::can_decide( $attachment_id ) ) {
 			return;
 		}
 

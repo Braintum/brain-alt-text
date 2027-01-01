@@ -170,6 +170,24 @@ class AdminTest extends TestCase {
 		return array( array( Settings_Screen::SAVE ), array( Settings_Screen::APPROVE ), array( Settings_Screen::REVOKE ) );
 	}
 
+	public function test_requirements_notice_stays_on_the_plugins_screen() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		if ( is_multisite() ) {
+			grant_super_admin( get_current_user_id() );
+		}
+		foreach ( array( 'dashboard', 'upload', 'edit-post' ) as $screen ) {
+			set_current_screen( $screen );
+			$this->assertSame( '', get_echo( 'brain_alt_text_requirements_notice' ), $screen );
+		}
+		foreach ( array( 'plugins', 'plugins-network' ) as $screen ) {
+			set_current_screen( $screen );
+			$this->assertStringContainsString( 'is-dismissible', get_echo( 'brain_alt_text_requirements_notice' ), $screen );
+		}
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( '', get_echo( 'brain_alt_text_requirements_notice' ) );
+	}
+
 	public function test_opening_the_pages_contacts_nobody() {
 		$this->approve( 'alpha', array( 'brand_context' => '</textarea><script>x</script>' ) );
 		$jobs = new Job_Repository();

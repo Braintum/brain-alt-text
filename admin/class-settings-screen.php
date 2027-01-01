@@ -55,10 +55,11 @@ class Settings_Screen {
 	 * @return void
 	 */
 	public function save(): void {
-		$this->authorize( self::SAVE );
+		$this->authorize();
+		check_admin_referer( self::SAVE );
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Checked in authorize(). Settings::update() sanitizes every known key and ignores all others.
-		$input = isset( $_POST['settings'] ) && is_array( $_POST['settings'] ) ? wp_unslash( $_POST['settings'] ) : array();
+		// Settings::update() then checks each known key by its type and ignores all others.
+		$input = isset( $_POST['settings'] ) && is_array( $_POST['settings'] ) ? map_deep( wp_unslash( $_POST['settings'] ), 'sanitize_textarea_field' ) : array();
 		if ( isset( $input['max_input_kb'] ) && is_numeric( $input['max_input_kb'] ) ) {
 			$input['max_input_bytes'] = (int) $input['max_input_kb'] * KB_IN_BYTES;
 		}
@@ -97,13 +98,12 @@ class Settings_Screen {
 	 * @return void
 	 */
 	public function approve(): void {
-		$this->authorize( self::APPROVE );
+		$this->authorize();
+		check_admin_referer( self::APPROVE );
 
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked in authorize().
 		$agreed   = isset( $_POST['agree'] );
 		$provider = isset( $_POST['provider'] ) ? sanitize_text_field( wp_unslash( $_POST['provider'] ) ) : '';
 		$titles   = isset( $_POST['titles'] ) && '1' === $_POST['titles'];
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		if ( ! $agreed ) {
 			$this->add_notice( __( 'Nothing was approved. Tick the box to approve the provider.', 'brain-alt-text' ), 'error' );
@@ -162,7 +162,8 @@ class Settings_Screen {
 	 * @return void
 	 */
 	public function revoke(): void {
-		$this->authorize( self::REVOKE );
+		$this->authorize();
+		check_admin_referer( self::REVOKE );
 		$this->settings->revoke_consent();
 		$this->add_notice( __( 'The approval is withdrawn. Nothing more is sent.', 'brain-alt-text' ), 'success' );
 		$this->redirect();
@@ -732,16 +733,14 @@ class Settings_Screen {
 	}
 
 	/**
-	 * Ends the request unless an administrator sent this form.
+	 * Ends the request unless an administrator sent it. Each handler also checks its own nonce.
 	 *
-	 * @param string $action Action.
 	 * @return void
 	 */
-	private function authorize( string $action ): void {
+	private function authorize(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to change these settings.', 'brain-alt-text' ), 403 );
 		}
-		check_admin_referer( $action );
 	}
 
 	/**
